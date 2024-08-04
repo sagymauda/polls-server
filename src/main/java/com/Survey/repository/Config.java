@@ -1,0 +1,40 @@
+package com.Survey.repository;
+
+
+import com.Survey.model.Poll;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.data.redis.connection.ReactiveRedisConnectionFactory;
+import org.springframework.data.redis.connection.RedisConnectionFactory;
+import org.springframework.data.redis.core.ReactiveRedisOperations;
+import org.springframework.data.redis.core.ReactiveRedisTemplate;
+import org.springframework.data.redis.serializer.Jackson2JsonRedisSerializer;
+import org.springframework.data.redis.serializer.RedisSerializationContext;
+import org.springframework.data.redis.serializer.StringRedisSerializer;
+
+@Configuration
+public class Config {
+
+    @Autowired
+    RedisConnectionFactory factory;
+
+    @Bean
+    ReactiveRedisOperations<String, Poll> reactiveRedisTemplate(ReactiveRedisConnectionFactory factory) {
+
+        // Since the key is just a String, we can use the StringRedisSerializer for that.
+        StringRedisSerializer keySerializer = new StringRedisSerializer();
+
+        Jackson2JsonRedisSerializer<Poll> valueSerializer  = new Jackson2JsonRedisSerializer<>(Poll.class);
+
+        RedisSerializationContext.RedisSerializationContextBuilder<String, Poll> builder =
+                RedisSerializationContext.newSerializationContext(keySerializer);
+
+        RedisSerializationContext<String, Poll> context = builder.value(valueSerializer).build();
+
+        return new ReactiveRedisTemplate<>(factory, context);
+    }
+
+
+
+}

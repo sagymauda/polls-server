@@ -1,11 +1,8 @@
 package com.Survey;
 
-import com.Survey.repository.Config;
-import org.junit.Before;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.data.redis.core.ReactiveStringRedisTemplate;
+
 
 @SpringBootApplication
 public class SurveyApplication {

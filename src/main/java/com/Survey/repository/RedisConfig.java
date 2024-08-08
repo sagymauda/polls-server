@@ -14,10 +14,10 @@ import org.springframework.data.redis.serializer.RedisSerializationContext;
 import org.springframework.data.redis.serializer.StringRedisSerializer;
 
 @Configuration
-public class Config {
+public class RedisConfig {
 
     @Autowired
-    RedisConnectionFactory factory;
+    private RedisConnectionFactory factory;
 
     @Bean
     ReactiveRedisOperations<String, Poll> reactiveRedisTemplate(ReactiveRedisConnectionFactory factory) {
@@ -34,7 +34,4 @@ public class Config {
 
         return new ReactiveRedisTemplate<>(factory, context);
     }
-
-
-
 }

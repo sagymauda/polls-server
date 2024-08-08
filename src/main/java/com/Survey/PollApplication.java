@@ -3,15 +3,11 @@ package com.Survey;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
-
 @SpringBootApplication
-public class SurveyApplication {
-
+public class PollApplication {
 
 	public static void main(String[] args) {
-
-
-		SpringApplication.run(SurveyApplication.class, args);
+		SpringApplication.run(PollApplication.class, args);
 	}
 
 }

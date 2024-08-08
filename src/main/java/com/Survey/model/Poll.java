@@ -4,10 +4,7 @@ import lombok.*;
 import java.util.List;
 
 @Data
-@ToString
 @AllArgsConstructor
-@NoArgsConstructor
-@EqualsAndHashCode
 public class Poll {
 
     private String question;
@@ -19,6 +16,5 @@ public class Poll {
     private Integer activeFrom;
 
     private Integer activeTill;
-
 
 }

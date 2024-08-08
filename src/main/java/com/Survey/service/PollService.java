@@ -10,24 +10,24 @@ import reactor.core.publisher.Mono;
 
 @Service
 
-public class SurveyService implements CommandLineRunner {
+public class PollService implements CommandLineRunner {
 
 
     @Autowired
     private  ReactiveRedisOperations<String, String> stringOps;
     @Autowired
-    private  ReactiveRedisOperations<String, Poll> surveyOps;
+    private  ReactiveRedisOperations<String, Poll> pollsOps;
 
     public Flux<Poll> getAll() {
-        return  surveyOps.keys("*").flatMap(surveyOps.opsForValue()::get);
+        return  pollsOps.keys("*").flatMap(pollsOps.opsForValue()::get);
     }
 
     public Mono<Boolean> save(Poll poll, String id) {
-        return  surveyOps.opsForValue().set(id,poll);
+        return  pollsOps.opsForValue().set(id,poll);
     }
 
-    public Mono<Poll> getSurveyById(String id) {
-        return surveyOps.opsForValue().get(id);
+    public Mono<Poll> getPollById(String id) {
+        return pollsOps.opsForValue().get(id);
     }
 
     public void increaseBy(){
@@ -41,7 +41,7 @@ public class SurveyService implements CommandLineRunner {
 
     }
 
-    public Mono<String> answerSurvey(String id, Integer answerNumber) {
+    public Mono<String> answerPoll(String id, Integer answerNumber) {
 //       return   surveyOps.opsForValue().get(id)
 //                .map(survey ->{
 //                    survey.getPeopleAnswers().compute(answerNumber ,(key , val) -> (val == 0)? 1 : val+1);
@@ -56,7 +56,7 @@ return null;
 
     }
 
-    public Flux<Poll> showSurveyResults(String id) {
+    public Flux<Poll> showPollResults(String id) {
 //
 ////        surveyOps.opsForValue().get(id)
 ////                .subscribe(survey -> survey.getPeopleAnswers().keySet()

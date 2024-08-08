@@ -3,6 +3,7 @@ package com.Survey.repository;
 import com.Survey.model.Poll;
 import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.CommandLineRunner;
 import org.springframework.data.redis.connection.ReactiveRedisConnectionFactory;
 import org.springframework.data.redis.core.ReactiveRedisOperations;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -12,20 +13,17 @@ import java.util.List;
 import java.util.UUID;
 
 @Component
-public class SurveyLoader  {
+public class PollsLoader implements CommandLineRunner {
 
     @Autowired
     private  ReactiveRedisConnectionFactory factory;
     @Autowired
     private  ReactiveRedisOperations<String, Poll> surveyOps;
-
     @Autowired
     private StringRedisTemplate redisTmpl;
 
-
-
-    @PostConstruct
-    public void loadData() {
+    @Override
+    public void run(String... args) throws Exception {
           Poll survey1 = new Poll("do you love me ", List.of("yes", "no", "sure", "maybe") ,1345619256 ,1345620000,1345719256);
           Poll survey2 = new Poll( "do you love me2 ", List.of("yes", "no", "sure", "maybe"),1345619256 ,1345620000,1345719256);
           Poll survey3 = new Poll( "do you love me3 ", List.of("yes", "no", "sure", "maybe"),1345619256 ,1345620000,1345719256);
@@ -44,7 +42,5 @@ public class SurveyLoader  {
                 .thenMany(surveyOps.keys("*")
                         .flatMap(surveyOps.opsForValue()::get))
                 .subscribe(System.out::println);
-
-
     }
 }

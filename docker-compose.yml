@@ -5,7 +5,7 @@ services:
     ports:
       - '6379:6379'
 
-  my-survey:
+  polls-survey:
     build:
       dockerfile: Dockerfile
     ports:

@@ -20,7 +20,7 @@ public class RedisConfig {
     private RedisConnectionFactory factory;
 
     @Bean
-    ReactiveRedisOperations<String, Poll> reactiveRedisTemplate(ReactiveRedisConnectionFactory factory) {
+    protected ReactiveRedisOperations<String, Poll> reactiveRedisTemplate(ReactiveRedisConnectionFactory factory) {
 
         // Since the key is just a String, we can use the StringRedisSerializer for that.
         StringRedisSerializer keySerializer = new StringRedisSerializer();

@@ -9,9 +9,7 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 @Service
-
 public class PollService implements CommandLineRunner {
-
 
     @Autowired
     private  ReactiveRedisOperations<String, String> stringOps;

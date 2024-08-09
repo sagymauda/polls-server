@@ -34,22 +34,22 @@ public class PollsLoader implements CommandLineRunner {
     private  ReactiveRedisOperations<String, Integer> integerOps;
     @Override
     public void run(String... args) throws Exception {
-          Poll survey1 = new Poll("do you love me ", List.of("yes", "no", "sure", "maybe") ,1345619256 ,1345620000,1345719256);
-          Poll survey2 = new Poll( "do you love me2 ", List.of("yes", "no", "sure", "maybe"),1345619256 ,1345620000,1345719256);
-          Poll survey3 = new Poll( "do you love me3 ", List.of("yes", "no", "sure", "maybe"),1345619256 ,1345620000,1345719256);
+          Poll poll1 = new Poll("do you love me ", List.of("yes", "no", "sure", "maybe") ,1345619256 ,1345620000,1345719256);
+          Poll poll2 = new Poll( "do you love me2 ", List.of("yes", "no", "sure", "maybe"),1345619256 ,1345620000,1345719256);
+          Poll poll3 = new Poll( "do you love me3 ", List.of("yes", "no", "sure", "maybe"),1345619256 ,1345620000,1345719256);
 
         factory.getReactiveConnection().serverCommands().flushAll()
                 .thenMany(
-                        Flux.just(survey1 ,survey2 , survey3)
+                        Flux.just(poll1 ,poll2 , poll3)
                                 .flatMap(poll -> {
                                     String id = UUID.randomUUID().toString();
 
                                   return   pollOps.opsForValue().set("poll:" + id, poll)
-                                          .doOnNext(i ->stringOps.opsForSet().add("ids", id).subscribe())
-                                          .doOnNext(i -> integerOps.opsForValue().set("pool-answer:"+id+":0",0).subscribe())
-                                          .doOnNext(i ->integerOps.opsForValue().set("pool-answer:"+id+":1",0).subscribe())
-                                          .doOnNext(i ->integerOps.opsForValue().set("pool-answer:"+id+":2",0).subscribe())
-                                          .doOnNext(i ->integerOps.opsForValue().set("pool-answer:"+id+":3",0).subscribe()).thenReturn(true);
+                                          .doOnSubscribe(i ->stringOps.opsForSet().add("ids", id))
+                                          .doOnSubscribe(i -> integerOps.opsForValue().set("pool-answer:"+id+":0",0))
+                                          .doOnSubscribe(i ->integerOps.opsForValue().set("pool-answer:"+id+":1",0))
+                                          .doOnSubscribe(i ->integerOps.opsForValue().set("pool-answer:"+id+":2",0))
+                                          .doOnSubscribe(i ->integerOps.opsForValue().set("pool-answer:"+id+":3",0)).thenReturn(true);
                                 })).subscribe();
 
         integerOps.opsForValue().set("1",2).subscribe();

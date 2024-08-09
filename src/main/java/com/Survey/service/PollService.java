@@ -1,29 +1,55 @@
 package com.Survey.service;
 
-import com.Survey.model.Poll;
+import com.Survey.model.RedisPoll;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.boot.CommandLineRunner;
 import org.springframework.data.redis.core.ReactiveRedisOperations;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 @Service
-public class PollService {
+public class PollService implements CommandLineRunner {
 
-
+    @Qualifier("reactiveRedisPoll")
     @Autowired
-    private ReactiveRedisOperations<String, Poll> pollsOps;
+    private  ReactiveRedisOperations<String, RedisPoll> pollsOps;
 
-    public Flux<Poll> getAll() {
+    @Qualifier("reactiveRedisTemplateString")
+    @Autowired
+    private  ReactiveRedisOperations<String, String> stringOps;
 
-        return pollsOps.keys("*").flatMap(pollsOps.opsForValue()::get);
+    @Qualifier("reactiveRedisTemplateInteger")
+    @Autowired
+    private  ReactiveRedisOperations<String, Integer> integerOps;
+
+    public Flux<RedisPoll>  getAll() {
+        //first i iterate over the ids
+       return stringOps.opsForSet().members("ids")
+               //then im getting the poll using the id
+               .flatMap(pollId -> pollsOps.opsForValue().get("poll:" + pollId)
+                       //then for each poll i want to iterate the list of answers
+                       .flatMapMany(redisPoll -> Flux.range(0,redisPoll.getOptions().size())
+                                       .flatMap(index ->{
+                                           integerOps.opsForValue().get("pool-answer:"+pollId+":"+index);
+                                           System.out.println("the poll question is : "+ redisPoll.getQuestion()+"and the answers options are :"+redisPoll.getOptions().toString());
+                                           return Flux.empty();
+                                       })));
+                               //then for every index in the range of options list (1 ,2 ,3 ,4)
+
+//        .then(key ->{
+//    Mono<Poll> pollMono = pollsOps.opsForValue().get("poll:" + key);
+//    pollMono.then(i-> System.out::print);
+//});
+      //  return pollsOps.keys("*").flatMap(pollsOps.opsForValue()::get);
     }
 
-    public Mono<Boolean> save(Poll poll, String id) {
+    public Mono<Boolean> save(RedisPoll poll, String id) {
         return pollsOps.opsForValue().set(id, poll);
     }
 
-    public Mono<Poll> getPollById(String id) {
+    public Mono<RedisPoll> getPollById(String id) {
         return pollsOps.opsForValue().get(id);
     }
 
@@ -53,7 +79,7 @@ public class PollService {
 
     }
 
-    public Flux<Poll> showPollResults(String id) {
+    public Flux<RedisPoll> showPollResults(String id) {
 //
 ////        surveyOps.opsForValue().get(id)
 ////                .subscribe(survey -> survey.getPeopleAnswers().keySet()
@@ -66,8 +92,29 @@ public class PollService {
         return null;
     }
 
-//    @Override
-//    public void run(String... args) throws Exception {
-//        increaseBy();
-//    }
+    @Override
+    public void run(String... args) throws Exception {
+        doIt();
+    }
+
+
+    private void  doIt(){
+        stringOps.opsForSet().members("ids")
+                .flatMap(pollId -> pollsOps.opsForValue().get("poll:" + pollId)
+                        .flatMapMany(poll ->Flux.range(0, poll.getOptions().size())
+                                .flatMap(index ->{integerOps.opsForValue().get("pool-answer:"+pollId+":"+index);
+                                    System.out.println("the poll question is : "+ poll.getQuestion()+"and the answers options are :"+poll.getOptions().toString());
+
+                                   return Mono.empty(); })))
+                .subscribe(System.out::println);
+    }
+//
+//        .flatMap(poll -> {
+//        String id = UUID.randomUUID().toString();
+//        return pollOps.opsForValue().set("poll:" + id, poll)
+//                .thenMany(Flux.range(0, poll.getOptions().size())
+//                        .flatMap(i -> integerOps.opsForValue().set("pool-answer:" + id + ":" + i, 0)))
+//                .collect(Collectors.toList())
+//                .then(stringOps.opsForSet().add("ids", id));
+//    })).subscribe();
 }

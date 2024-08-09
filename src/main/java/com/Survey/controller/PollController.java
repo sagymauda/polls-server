@@ -1,6 +1,6 @@
 package com.Survey.controller;
 
-import com.Survey.model.Poll;
+import com.Survey.model.RedisPoll;
 import com.Survey.service.PollService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -14,19 +14,19 @@ public class PollController {
     @Autowired
     private PollService pollService;
 
-    @GetMapping()
-    public Flux<Poll> all() {
+    @GetMapping
+    public Flux<RedisPoll> all() {
         return pollService.getAll();
     }
 
-    @PostMapping()
-    public Mono<Boolean> save(@RequestBody Poll poll, @RequestParam String id) {
+    @PostMapping
+    public Mono<Boolean> save(@RequestBody RedisPoll poll, @RequestParam String id) {
 
         return pollService.save(poll, id);
     }
 
     @GetMapping("/{id}")
-    public Mono<Poll> getPollById(@RequestParam String id) {
+    public Mono<RedisPoll> getPollById(@RequestParam String id) {
 
         return pollService.getPollById(id);
     }
@@ -38,7 +38,7 @@ public class PollController {
     }
 
     @GetMapping("/Results")
-    public Flux<Poll> showPollResults(@RequestParam String id) {
+    public Flux<RedisPoll> showPollResults(@RequestParam String id) {
         return pollService.showPollResults(id);
     }
 

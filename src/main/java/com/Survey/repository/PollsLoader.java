@@ -13,6 +13,8 @@ import org.springframework.data.redis.core.ReactiveRedisTemplate;
 
 import org.springframework.stereotype.Component;
 import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
+
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collector;
@@ -49,6 +51,20 @@ public class PollsLoader implements CommandLineRunner {
                                             .flatMap(i -> integerOps.opsForValue().set("pool-answer:" + id + ":" + i, 0)))
                                     .collect(Collectors.toList())
                                     .then(stringOps.opsForSet().add("ids", id));
-                            })).subscribe();
+                            })).thenMany(
+
+        stringOps.opsForSet().members("ids")
+                .flatMap(id -> pollOps.opsForValue().get("poll:" + id)
+                        .flatMapMany(poll -> Flux.range(0, poll.getOptions().size())
+                                .flatMap(idx -> integerOps.opsForValue().get("pool-answer:" + id + ":" + idx))
+                                .collect(Collectors.toList())
+                                .map(answers -> {
+                                    System.out.println(poll);
+                                    System.out.println(answers);
+                                    return Mono.empty();
+                                })
+                        )
+                )
+                ).subscribe();
     }
 }

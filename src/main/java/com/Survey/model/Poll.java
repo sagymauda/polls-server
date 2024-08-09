@@ -5,6 +5,7 @@ import java.util.List;
 
 @Data
 @AllArgsConstructor
+@NoArgsConstructor
 public class Poll {
 
     private String question;

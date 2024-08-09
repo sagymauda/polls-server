@@ -10,9 +10,7 @@ import reactor.core.publisher.Mono;
 @RestController
 @RequestMapping("/poll")
 public class PollController {
-//GET http://wiply.com/poll
-//POST http://wiply.com/poll
-//GET http://wiply.com/poll/id
+
     @Autowired
     private PollService pollService;
 

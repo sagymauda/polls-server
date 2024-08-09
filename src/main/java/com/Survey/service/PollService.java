@@ -2,40 +2,39 @@ package com.Survey.service;
 
 import com.Survey.model.Poll;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.CommandLineRunner;
 import org.springframework.data.redis.core.ReactiveRedisOperations;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 @Service
-public class PollService implements CommandLineRunner {
+public class PollService {
+
 
     @Autowired
-    private  ReactiveRedisOperations<String, String> stringOps;
-    @Autowired
-    private  ReactiveRedisOperations<String, Poll> pollsOps;
+    private ReactiveRedisOperations<String, Poll> pollsOps;
 
     public Flux<Poll> getAll() {
-        return  pollsOps.keys("*").flatMap(pollsOps.opsForValue()::get);
+
+        return pollsOps.keys("*").flatMap(pollsOps.opsForValue()::get);
     }
 
     public Mono<Boolean> save(Poll poll, String id) {
-        return  pollsOps.opsForValue().set(id,poll);
+        return pollsOps.opsForValue().set(id, poll);
     }
 
     public Mono<Poll> getPollById(String id) {
         return pollsOps.opsForValue().get(id);
     }
 
-    public void increaseBy(){
-    stringOps.opsForValue().set("age", "40")
-            .then(stringOps.opsForValue().increment("age"))
-            .subscribe(i ->{
-                System.out.println(i);
-                stringOps.opsForValue().get("age").subscribe(System.out::println);
-            });
-
+    public void increaseBy() {
+//        stringOps.opsForValue().set("age", "40")
+//                .then(stringOps.opsForValue().increment("age"))
+//                .subscribe(i -> {
+//                    System.out.println(i);
+//                    stringOps.opsForValue().get("age").subscribe(System.out::println);
+//                });
+//
 
     }
 
@@ -50,7 +49,7 @@ public class PollService implements CommandLineRunner {
 //                   return new SurveyResult("survey with id : "+id +" received answer number " + answerNumber);
 //                  });
 ////                .map(survey -> survey.getPeopleAnswers().compute(answerNumber ,(key , val) -> (val == 0)? 1 : val+1)).subscribe(survey -> surveyOps.opsForValue().set(id ,survey));
-return null;
+        return null;
 
     }
 
@@ -67,8 +66,8 @@ return null;
         return null;
     }
 
-    @Override
-    public void run(String... args) throws Exception {
-        increaseBy();
-    }
+//    @Override
+//    public void run(String... args) throws Exception {
+//        increaseBy();
+//    }
 }

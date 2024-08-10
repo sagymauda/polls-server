@@ -9,6 +9,8 @@ import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
+import java.util.UUID;
+
 @Service
 public class PollService implements CommandLineRunner {
 
@@ -18,39 +20,45 @@ public class PollService implements CommandLineRunner {
 
     @Qualifier("reactiveRedisTemplateString")
     @Autowired
-    private  ReactiveRedisOperations<String, String> stringOps;
+    private  ReactiveRedisOperations<String, String> idsOps;
 
     @Qualifier("reactiveRedisTemplateInteger")
     @Autowired
-    private  ReactiveRedisOperations<String, Integer> integerOps;
+    private  ReactiveRedisOperations<String, Integer> pollAnswerOps;
 
     public Flux<RedisPoll>  getAll() {
         //first i iterate over the ids
-       return stringOps.opsForSet().members("ids")
+       return idsOps.opsForSet().members("ids")
                //then im getting the poll using the id
                .flatMap(pollId -> pollsOps.opsForValue().get("poll:" + pollId)
                        //then for each poll i want to iterate the list of answers
                        .flatMapMany(redisPoll -> Flux.range(0,redisPoll.getOptions().size())
                                        .flatMap(index ->{
-                                           integerOps.opsForValue().get("pool-answer:"+pollId+":"+index);
+                                           pollAnswerOps.opsForValue().get("pool-answer:"+pollId+":"+index);
                                            System.out.println("the poll question is : "+ redisPoll.getQuestion()+"and the answers options are :"+redisPoll.getOptions().toString());
                                            return Flux.empty();
                                        })));
-                               //then for every index in the range of options list (1 ,2 ,3 ,4)
 
-//        .then(key ->{
-//    Mono<Poll> pollMono = pollsOps.opsForValue().get("poll:" + key);
-//    pollMono.then(i-> System.out::print);
-//});
-      //  return pollsOps.keys("*").flatMap(pollsOps.opsForValue()::get);
+
     }
 
-    public Mono<Boolean> save(RedisPoll poll, String id) {
-        return pollsOps.opsForValue().set(id, poll);
+    public Mono<Boolean> save(RedisPoll poll) {
+        //need to save the id in the set ids
+        String id = UUID.randomUUID().toString();
+        idsOps.opsForSet().add("ids", id);
+        //then i need to add the poll to the polls
+      return   pollsOps.opsForValue().set("poll:"+id , poll);
     }
 
     public Mono<RedisPoll> getPollById(String id) {
+        try {
+            idsOps.opsForSet().isMember("ids", id);
+        } catch (Exception e) {
+            throw new RuntimeException("has  no key like this for a poll",e);
+        }
+
         return pollsOps.opsForValue().get(id);
+
     }
 
     public void increaseBy() {
@@ -99,10 +107,10 @@ public class PollService implements CommandLineRunner {
 
 
     private void  doIt(){
-        stringOps.opsForSet().members("ids")
+        idsOps.opsForSet().members("ids")
                 .flatMap(pollId -> pollsOps.opsForValue().get("poll:" + pollId)
                         .flatMapMany(poll ->Flux.range(0, poll.getOptions().size())
-                                .flatMap(index ->{integerOps.opsForValue().get("pool-answer:"+pollId+":"+index);
+                                .flatMap(index ->{pollAnswerOps.opsForValue().get("pool-answer:"+pollId+":"+index);
                                     System.out.println("the poll question is : "+ poll.getQuestion()+"and the answers options are :"+poll.getOptions().toString());
 
                                    return Mono.empty(); })))

@@ -20,9 +20,9 @@ public class PollController {
     }
 
     @PostMapping
-    public Mono<Boolean> save(@RequestBody RedisPoll poll, @RequestParam String id) {
+    public Mono<Boolean> save(@RequestBody RedisPoll poll) {
 
-        return pollService.save(poll, id);
+        return pollService.save(poll);
     }
 
     @GetMapping("/{id}")

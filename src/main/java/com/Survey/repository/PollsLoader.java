@@ -17,6 +17,7 @@ public class PollsLoader implements CommandLineRunner {
     @Autowired
     private  ReactiveRedisConnectionFactory factory;
 
+    @Qualifier("reactiveRedisPoll")
     @Autowired
     private  ReactiveRedisOperations<String, RedisPoll> pollOps;
 

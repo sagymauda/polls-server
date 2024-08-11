@@ -1,5 +1,6 @@
 package com.Survey.controller;
 
+import com.Survey.model.ApiPoll;
 import com.Survey.model.RedisPoll;
 import com.Survey.service.PollService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,20 +27,19 @@ public class PollController {
     }
 
     @GetMapping("/{id}")
-    public Mono<RedisPoll> getPollById(@RequestParam String id) {
-
+    public Mono<RedisPoll> getPollById(@PathVariable String id) {
         return pollService.getPollById(id);
     }
 
-    @PostMapping("/options")
-    public void answerPoll(@RequestParam String id,
-                           @RequestParam Integer answerNumber) {
+    @PostMapping("/{answerNumber}/{id}")
+    public void answerPoll(@PathVariable String id,
+                           @PathVariable Integer answerNumber) {
         pollService.answerPoll(id, answerNumber);
     }
 
     @GetMapping("/Results")
-    public Flux<RedisPoll> showPollResults(@RequestParam String id) {
-        return pollService.showPollResults(id);
+    public Mono<ApiPoll> showPollResult(@RequestParam String id) {
+        return pollService.showPollResult(id);
     }
 
 }

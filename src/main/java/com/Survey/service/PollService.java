@@ -1,6 +1,8 @@
 package com.Survey.service;
 
+import com.Survey.model.ApiPoll;
 import com.Survey.model.RedisPoll;
+import com.Survey.utils.PollUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.CommandLineRunner;
@@ -8,8 +10,8 @@ import org.springframework.data.redis.core.ReactiveRedisOperations;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
-
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 public class PollService implements CommandLineRunner {
@@ -26,103 +28,105 @@ public class PollService implements CommandLineRunner {
     @Autowired
     private  ReactiveRedisOperations<String, Integer> pollAnswerOps;
 
-    public Flux<RedisPoll>  getAll() {
-        //first i iterate over the ids
-       return idsOps.opsForSet().members("ids")
-               //then im getting the poll using the id
-               .flatMap(pollId -> pollsOps.opsForValue().get("poll:" + pollId)
-                       //then for each poll i want to iterate the list of answers
-                       .flatMapMany(redisPoll -> Flux.range(0,redisPoll.getOptions().size())
-                                       .flatMap(index ->{
-                                           pollAnswerOps.opsForValue().get("pool-answer:"+pollId+":"+index);
-                                           System.out.println("the poll question is : "+ redisPoll.getQuestion()+"and the answers options are :"+redisPoll.getOptions().toString());
-                                           return Flux.empty();
-                                       })));
+    @Autowired
+    private PollUtils pollUtils;
 
+    public Flux<RedisPoll>  getAll() {
+        //get all members of the set
+        idsOps.opsForSet().members("ids")
+                //iterate on the ids and get all the polls
+                .flatMap(id -> pollsOps.opsForValue().get("poll:" + id)
+                        .flatMapMany(poll -> Flux.range(0, poll.getOptions().size())
+                                .flatMap(idx -> pollAnswerOps.opsForValue().get("pool-answer:" + id + ":" + idx))
+                                .collect(Collectors.toList())
+                                .map(answers -> {
+                                    ApiPoll apiPoll = pollUtils.createApiPoll(poll, answers);
+                                    System.out.println(poll);
+                                    System.out.println(answers);
+        //#######################################################################
+        // i need to know how to collect all api pool to one flx od api polls####
+        //######################################################################
+                                    return null;
+                                })
+                        )
+                );
+return Flux.empty();
 
     }
 
     public Mono<Boolean> save(RedisPoll poll) {
+        //##########################################
+        //### need to add them all to one flow #####
+        //#########################################
         //need to save the id in the set ids
         String id = UUID.randomUUID().toString();
-        idsOps.opsForSet().add("ids", id);
+         idsOps.opsForSet().add("ids", id);
+
+        // i need to create all the poll answers with the id at the size of the options
+        //  .flatMapMany(poll ->Flux.range(0, poll.getOptions().size())
+
+        // i needto add the options to the pool answers
+        //.flatMap(index ->{pollAnswerOps.opsForValue().set("pool-answer:"+pollId+":"+index,0);
+
         //then i need to add the poll to the polls
-      return   pollsOps.opsForValue().set("poll:"+id , poll);
+        System.out.println("got here nesana");
+        return pollsOps.opsForValue().set("poll:" + id , poll);
     }
 
     public Mono<RedisPoll> getPollById(String id) {
-        try {
-            idsOps.opsForSet().isMember("ids", id);
-        } catch (Exception e) {
-            throw new RuntimeException("has  no key like this for a poll",e);
-        }
 
-        return pollsOps.opsForValue().get(id);
-
-    }
-
-    public void increaseBy() {
-//        stringOps.opsForValue().set("age", "40")
-//                .then(stringOps.opsForValue().increment("age"))
-//                .subscribe(i -> {
-//                    System.out.println(i);
-//                    stringOps.opsForValue().get("age").subscribe(System.out::println);
-//                });
-//
+        //#######################################################
+        //### is it correct or i need to try and catch it ? #####
+        //#######################################################
+           return  idsOps.opsForSet().isMember("ids", id).doOnError(e -> {
+                       new RuntimeException("has  no key like this for a poll", e);
+                   })
+                   .then(pollsOps.opsForValue().get(id));
 
     }
 
     public Mono<String> answerPoll(String id, Integer answerNumber) {
-//       return   surveyOps.opsForValue().get(id)
-//                .map(survey ->{
-//                    survey.getPeopleAnswers().compute(answerNumber ,(key , val) -> (val == 0)? 1 : val+1);
-//                    System.out.println(survey.toString());
-//                    return survey;
-//                }).map(survey -> {
-//                   surveyOps.opsForValue().set(id, survey).subscribe();
-//                   return new SurveyResult("survey with id : "+id +" received answer number " + answerNumber);
-//                  });
-////                .map(survey -> survey.getPeopleAnswers().compute(answerNumber ,(key , val) -> (val == 0)? 1 : val+1)).subscribe(survey -> surveyOps.opsForValue().set(id ,survey));
-        return null;
+        //#############################################################################################
+        //### do i need to check if its exsist first befor actully gonig and do stuff on it   ? #####
+        //#############################################################################################
+
+        Mono<Boolean> ids = idsOps.opsForSet().isMember("ids", id); // how i take the boolean off of it
+
+        //after i got the value i need to bring the redis pool
+        Mono<Long> increment = pollAnswerOps.opsForValue().increment("pool-answer:" + id + ":" + answerNumber);
+        return Mono.empty();
+
+        //#############################################################################################
+        //### the long value that return to me how i will know how to change it to a mono string  ? #####
+        //#############################################################################################
 
     }
 
-    public Flux<RedisPoll> showPollResults(String id) {
-//
-////        surveyOps.opsForValue().get(id)
-////                .subscribe(survey -> survey.getPeopleAnswers().keySet()
-////                        .forEach(key -> System.out.println(survey.getPeopleAnswers().get(key ) +" people answered choice number: "+ key + " with answer of : " +survey.getAnswers().get(key-1))));
-//        // get by id return 1 value mono and i need flux so i use the flat map many
-//        return surveyOps.opsForValue().get(id)
-//                .flatMapMany(survey -> Flux.fromIterable(survey.getPeopleAnswers().keySet())
-//                        .map(key -> new SurveyResult(survey.getPeopleAnswers().get(key) + " people answered choice number: " + key + " with answer of : " + survey.getAnswers().get(key - 1)))
-//                );
-        return null;
+    public Mono<ApiPoll> showPollResult(String id) {
+
+        //#################################################################
+        //###un comment it please boss and tell me what is missing  ? #####
+        //#################################################################
+//        return pollsOps.opsForValue().get("poll:" +id)
+//                .flatMapMany(poll -> Flux.range(0, poll.getOptions().size())
+//                        .flatMap(idx -> pollAnswerOps.opsForValue().get("pool-answer:" + id + ":" + idx))
+//                                .collect(Collectors.toList())
+//                                .map(answers -> {
+//                                    //###############################################
+//                                    //### how i return here mom of api poll  ? #####
+//                                    //##############################################
+//                                    ApiPoll apiPoll = pollUtils.createApiPoll(poll, answers);
+//                                    return apiPoll;
+//                                })
+//                        )
+//                )
+        return Mono.empty();
     }
 
     @Override
     public void run(String... args) throws Exception {
-        doIt();
+        System.out.println("what if god was one of us ?");
     }
 
 
-    private void  doIt(){
-        idsOps.opsForSet().members("ids")
-                .flatMap(pollId -> pollsOps.opsForValue().get("poll:" + pollId)
-                        .flatMapMany(poll ->Flux.range(0, poll.getOptions().size())
-                                .flatMap(index ->{pollAnswerOps.opsForValue().get("pool-answer:"+pollId+":"+index);
-                                    System.out.println("the poll question is : "+ poll.getQuestion()+"and the answers options are :"+poll.getOptions().toString());
-
-                                   return Mono.empty(); })))
-                .subscribe(System.out::println);
-    }
-//
-//        .flatMap(poll -> {
-//        String id = UUID.randomUUID().toString();
-//        return pollOps.opsForValue().set("poll:" + id, poll)
-//                .thenMany(Flux.range(0, poll.getOptions().size())
-//                        .flatMap(i -> integerOps.opsForValue().set("pool-answer:" + id + ":" + i, 0)))
-//                .collect(Collectors.toList())
-//                .then(stringOps.opsForSet().add("ids", id));
-//    })).subscribe();
 }

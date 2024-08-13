@@ -61,13 +61,11 @@ public class PollService implements CommandLineRunner {
 
     //SAME THINGF LIKE showPollResult
     public Mono<ApiPoll> getPollById(String id) {
-        Flux<ApiPoll> pollFlux =  pollsOps.opsForValue().get("poll:" + id)
+        return pollsOps.opsForValue().get("poll:" + id)
                 .flatMapMany(poll -> Flux.range(0, poll.getOptions().size())
                         .flatMap(idx -> pollAnswerOps.opsForValue().get("pool-answer:" + id + ":" + idx))
                                 .collect(Collectors.toList())
-                                .map(answers -> ApiPoll.from(poll, answers.stream().toList())));
-
-        return Mono.from(pollFlux);
+                                .map(answers -> ApiPoll.from(poll, answers.stream().toList()))).next();
     }
 
     //33333333333333333333333333333333333333333333333

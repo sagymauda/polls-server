@@ -16,7 +16,7 @@ public class PollController {
     private PollService pollService;
 
     @GetMapping
-    public Flux<RedisPoll> all() {
+    public Flux<ApiPoll> all() {
         return pollService.getAll();
     }
 
@@ -27,19 +27,20 @@ public class PollController {
     }
 
     @GetMapping("/{id}")
-    public Mono<RedisPoll> getPollById(@PathVariable String id) {
+    public Mono<ApiPoll> getPollById(@PathVariable String id) {
         return pollService.getPollById(id);
     }
 
     @PostMapping("/{answerNumber}/{id}")
-    public void answerPoll(@PathVariable String id,
+    public Mono<Boolean> answerPoll(@PathVariable String id,
                            @PathVariable Integer answerNumber) {
-        pollService.answerPoll(id, answerNumber);
+       return  pollService.answerPoll(id, answerNumber);
     }
 
     @GetMapping("/Results")
     public Mono<ApiPoll> showPollResult(@RequestParam String id) {
-        return pollService.showPollResult(id);
+       // return pollService.showPollResult(id);
+        return null;
     }
 
 }

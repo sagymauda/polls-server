@@ -65,7 +65,7 @@ public class PollService implements CommandLineRunner {
                 .flatMapMany(poll -> Flux.range(0, poll.getOptions().size())
                         .flatMap(idx -> pollAnswerOps.opsForValue().get("pool-answer:" + id + ":" + idx))
                                 .collect(Collectors.toList())
-                                .map(answers -> ApiPoll.from(poll, answers.stream().toList()))).next();
+                                .map(answers -> ApiPoll.from(poll, answers.stream().toList()))).single();
     }
 
     //33333333333333333333333333333333333333333333333

@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.data.redis.core.ReactiveRedisOperations;
+import org.springframework.data.util.Pair;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -73,22 +74,16 @@ public class PollService implements CommandLineRunner {
 
     private void chachingYou() {
         Flux.interval(Duration.ofMillis(1000))
-                .map(tick -> {
+                .flatMap(tick -> {
                     //iterate on the ids and get all the polls
                     return idsOps.opsForSet().members("ids")
                             .flatMap(id -> pollsOps.opsForValue().get("poll:" + id)
                                     .flatMapMany(poll -> Flux.range(0, poll.getOptions().size())
                                             .flatMap(idx -> pollAnswerOps.opsForValue().get("pool-answer:" + id + ":" + idx))
                                             .collect(Collectors.toList())
-                                            .map(answers ->{
-                                                System.out.println("bla bla");
-                                                return  ApiPoll.from(poll, answers.stream().toList());
-                                            }))
-                                             .map(apiPoll->polls.put(id,apiPoll))
-
+                                            .map(answers -> Pair.of(id, ApiPoll.from(poll, answers.stream().toList()))))
                             );
-
-                }).subscribe();
+                }).subscribe(p -> polls.put(p.getFirst(), p.getSecond()));
     }
 
     @Override

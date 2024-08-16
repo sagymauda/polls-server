@@ -19,12 +19,27 @@ public class RedisConfig {
     private ReactiveRedisConnectionFactory factory;
 
     @Bean
-   protected ReactiveRedisOperations<String, RedisPoll> reactiveRedisPoll(ReactiveRedisConnectionFactory factory) {
+    protected ReactiveRedisOperations<String, Object> reactiveRedisOperations(ReactiveRedisConnectionFactory factory) {
+        // Since the key is just a String, we can use the StringRedisSerializer for that.
+        StringRedisSerializer keySerializer = new StringRedisSerializer();
+
+        Jackson2JsonRedisSerializer<Object> valueSerializer = new Jackson2JsonRedisSerializer<>(Object.class);
+
+        RedisSerializationContext.RedisSerializationContextBuilder<String, Object> builder =
+                RedisSerializationContext.newSerializationContext(keySerializer);
+
+        RedisSerializationContext<String, Object> context = builder.value(valueSerializer).build();
+
+        return new ReactiveRedisTemplate<>(factory, context);
+    }
+
+    @Bean
+    protected ReactiveRedisOperations<String, RedisPoll> reactiveRedisPoll(ReactiveRedisConnectionFactory factory) {
 
         // Since the key is just a String, we can use the StringRedisSerializer for that.
         StringRedisSerializer keySerializer = new StringRedisSerializer();
 
-        Jackson2JsonRedisSerializer<RedisPoll> valueSerializer  = new Jackson2JsonRedisSerializer<>(RedisPoll.class);
+        Jackson2JsonRedisSerializer<RedisPoll> valueSerializer = new Jackson2JsonRedisSerializer<>(RedisPoll.class);
 
         RedisSerializationContext.RedisSerializationContextBuilder<String, RedisPoll> builder =
                 RedisSerializationContext.newSerializationContext(keySerializer);
@@ -35,12 +50,12 @@ public class RedisConfig {
     }
 
     @Bean
-    protected ReactiveRedisOperations<String,String> reactiveRedisTemplateString(ReactiveRedisConnectionFactory factory) {
+    protected ReactiveRedisOperations<String, String> reactiveRedisTemplateString(ReactiveRedisConnectionFactory factory) {
 
         // Since the key is just a String, we can use the StringRedisSerializer for that.
         StringRedisSerializer keySerializer = new StringRedisSerializer();
 
-        Jackson2JsonRedisSerializer<String> valueSerializer  = new Jackson2JsonRedisSerializer<>(String.class);
+        Jackson2JsonRedisSerializer<String> valueSerializer = new Jackson2JsonRedisSerializer<>(String.class);
 
         RedisSerializationContext.RedisSerializationContextBuilder<String, String> builder =
                 RedisSerializationContext.newSerializationContext(keySerializer);
@@ -51,12 +66,12 @@ public class RedisConfig {
     }
 
     @Bean
-    protected ReactiveRedisOperations<String,Integer> reactiveRedisTemplateInteger(ReactiveRedisConnectionFactory factory) {
+    protected ReactiveRedisOperations<String, Integer> reactiveRedisTemplateInteger(ReactiveRedisConnectionFactory factory) {
 
         // Since the key is just a String, we can use the StringRedisSerializer for that.
         StringRedisSerializer keySerializer = new StringRedisSerializer();
 
-        Jackson2JsonRedisSerializer<Integer> valueSerializer  = new Jackson2JsonRedisSerializer<>(Integer.class);
+        Jackson2JsonRedisSerializer<Integer> valueSerializer = new Jackson2JsonRedisSerializer<>(Integer.class);
 
         RedisSerializationContext.RedisSerializationContextBuilder<String, Integer> builder =
                 RedisSerializationContext.newSerializationContext(keySerializer);

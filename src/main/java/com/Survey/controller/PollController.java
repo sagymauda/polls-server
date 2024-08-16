@@ -22,25 +22,18 @@ public class PollController {
 
     @PostMapping
     public Mono<Boolean> save(@RequestBody RedisPoll poll) {
-
         return pollService.save(poll);
     }
 
-    @GetMapping("/{id}")
-    public Mono<ApiPoll> getPollById(@PathVariable String id) {
+    @GetMapping("/one")
+    public Mono<ApiPoll> getPollById(@RequestParam String id) {
         return pollService.getPollById(id);
     }
 
-    @PostMapping("/{answerNumber}/{id}")
-    public Mono<Boolean> answerPoll(@PathVariable String id,
-                           @PathVariable Integer answerNumber) {
-       return  pollService.answerPoll(id, answerNumber);
-    }
-
-    @GetMapping("/Results")
-    public Mono<ApiPoll> showPollResult(@RequestParam String id) {
-       // return pollService.showPollResult(id);
-        return null;
+    @PostMapping("/{id}/{answerNumber}")
+    public Mono<Boolean> answerPoll(@RequestParam String id,
+                                    @RequestParam Integer answerNumber) {
+        return pollService.answerPoll(id, answerNumber);
     }
 
 }

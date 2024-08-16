@@ -61,9 +61,11 @@ public class PollService implements CommandLineRunner {
 
     //SAME THINGF LIKE showPollResult
     public Mono<ApiPoll> getPollById(String id) {
-//        //go on alone need to build the apiPoll.
-//           return  pollsOps.opsForValue().get("poll:" + id);
-        return null;
+        return pollsOps.opsForValue().get("poll:" + id)
+                .flatMapMany(poll -> Flux.range(0, poll.getOptions().size())
+                        .flatMap(idx -> pollAnswerOps.opsForValue().get("pool-answer:" + id + ":" + idx))
+                                .collect(Collectors.toList())
+                                .map(answers -> ApiPoll.from(poll, answers.stream().toList()))).single();
     }
 
     //33333333333333333333333333333333333333333333333

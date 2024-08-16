@@ -16,7 +16,7 @@ public class ITTestSimple {
         // get polls
         // answer polls
         // get polls
-        System.out.println(restTemplate.getForEntity("http://localhost:8081/survey/Surveys", String.class).getBody());
+        System.out.println(restTemplate.getForEntity("http://localhost:8080/poll", String.class).getBody());
         Assertions.assertTrue(Boolean.FALSE);
     }
 }

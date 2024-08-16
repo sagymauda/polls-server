@@ -9,7 +9,6 @@ import org.springframework.data.redis.core.ReactiveRedisOperations;
 import org.springframework.stereotype.Component;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
-
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -18,27 +17,28 @@ import java.util.stream.Collectors;
 public class PollsLoader implements CommandLineRunner {
 
     @Autowired
-    private  ReactiveRedisConnectionFactory factory;
+    private ReactiveRedisConnectionFactory factory;
 
     @Qualifier("reactiveRedisPoll")
     @Autowired
-    private  ReactiveRedisOperations<String, RedisPoll> pollOps;
+    private ReactiveRedisOperations<String, RedisPoll> pollOps;
 
     @Qualifier("reactiveRedisTemplateString")
     @Autowired
-    private  ReactiveRedisOperations<String, String> stringOps;
+    private ReactiveRedisOperations<String, String> stringOps;
 
     @Qualifier("reactiveRedisTemplateInteger")
     @Autowired
-    private  ReactiveRedisOperations<String, Integer> integerOps;
+    private ReactiveRedisOperations<String, Integer> integerOps;
+
     @Override
     public void run(String... args) throws Exception {
-        RedisPoll poll1 = new RedisPoll("do you love me ", List.of("yes", "sure", "maybe") ,1345619256 ,1345620000,1345719256);
-        RedisPoll poll2 = new RedisPoll( "do you love me2 ", List.of("yes", "no"),1345619256 ,1345620000,1345719256);
-        RedisPoll poll3 = new RedisPoll( "do you love me3 ", List.of("yes", "no", "sure", "maybe"),1345619256 ,1345620000,1345719256);
+        RedisPoll poll1 = new RedisPoll("is sagy a god ", List.of("yes", "sure", "maybe"), 1345619256, 1345620000, 1345719256);
+        RedisPoll poll2 = new RedisPoll("is shahaf a skipper ", List.of("yes", "no"), 1345619256, 1345620000, 1345719256);
+        RedisPoll poll3 = new RedisPoll("is gal adrek ", List.of("yes", "no", "sure", "maybe"), 1345619256, 1345620000, 1345719256);
 
         factory.getReactiveConnection().serverCommands().flushAll()
-                .thenMany(Flux.just(poll1 ,poll2 , poll3)
+                .thenMany(Flux.just(poll1, poll2, poll3)
                         .flatMap(poll -> {
                             String id = UUID.randomUUID().toString();
                             //inserting every poll to the polls redis

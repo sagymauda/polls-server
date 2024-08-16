@@ -46,25 +46,4 @@ public class PollService {
        return Mono.just(PollsCache.polls.get("poll:" + id)); 
     }
 
-    private void chachingYou() {
-        Flux.interval(Duration.ofMillis(1000))
-                .flatMap(tick -> {
-                    //iterate on the ids and get all the polls
-                    return idsOps.opsForSet().members("ids")
-                            .flatMap(id -> pollsOps.opsForValue().get("poll:" + id)
-                                    .flatMapMany(poll -> Flux.range(0, poll.getOptions().size())
-                                            .flatMap(idx -> pollAnswerOps.opsForValue().get("pool-answer:" + id + ":" + idx))
-                                            .collect(Collectors.toList())
-                                            .map(answers -> Pair.of(id, ApiPoll.from(poll, answers.stream().toList()))))
-                            );
-                }).subscribe(p -> polls.put(p.getFirst(), p.getSecond()));
-    }
-
-    @Override
-    public void run(String... args) throws Exception {
-        chachingYou();
-        Thread.sleep(4000);
-        polls.forEach((key, value) -> System.out.println(key + " " + value));
-    }
-
 }

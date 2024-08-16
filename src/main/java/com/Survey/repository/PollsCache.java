@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.data.redis.core.ReactiveRedisOperations;
+import org.springframework.data.util.Pair;
 import org.springframework.stereotype.Component;
 import reactor.core.publisher.Flux;
 import java.time.Duration;
@@ -29,7 +30,7 @@ public class PollsCache implements CommandLineRunner {
 
     public static HashMap<String, ApiPoll> polls = new HashMap<>();
 
-    private void PollsCache() {
+    private void pollsCache() {
         Flux.interval(Duration.ofMillis(1000))
                 .flatMap(tick -> {
                     //iterate on the ids and get all the polls
@@ -38,16 +39,13 @@ public class PollsCache implements CommandLineRunner {
                                     .flatMapMany(poll -> Flux.range(0, poll.getOptions().size())
                                             .flatMap(idx -> pollAnswerOps.opsForValue().get("pool-answer:" + id + ":" + idx))
                                             .collect(Collectors.toList())
-                                            .map(answers -> {
-                                                return ApiPoll.from(poll, answers.stream().toList());
-                                            }))
-                                    .doOnNext(apiPoll -> polls.put(id, apiPoll))
+                                            .map(answers -> Pair.of(id, ApiPoll.from(poll, answers.stream().toList()))))
                             );
-                }).subscribe();
+                }).subscribe(p -> polls.put(p.getFirst(), p.getSecond()));
     }
 
     @Override
     public void run(String... args) throws Exception {
-        PollsCache();
+        pollsCache();
     }
 }

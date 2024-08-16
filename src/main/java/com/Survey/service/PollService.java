@@ -9,7 +9,9 @@ import org.springframework.data.redis.core.ReactiveRedisOperations;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
+
 import java.time.Duration;
+import java.util.HashMap;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -27,6 +29,8 @@ public class PollService implements CommandLineRunner {
     @Qualifier("reactiveRedisTemplateInteger")
     @Autowired
     private ReactiveRedisOperations<String, Integer> pollAnswerOps;
+
+    private HashMap<String, ApiPoll> polls = new HashMap<>();
 
     public Flux<ApiPoll> getAll() {
         //get all members of the set
@@ -59,50 +63,42 @@ public class PollService implements CommandLineRunner {
         return pollAnswerOps.opsForValue().increment("pool-answer:" + id + ":" + answerNumber).map(i -> true);
     }
 
-    //SAME THINGF LIKE showPollResult
     public Mono<ApiPoll> getPollById(String id) {
         return pollsOps.opsForValue().get("poll:" + id)
                 .flatMapMany(poll -> Flux.range(0, poll.getOptions().size())
                         .flatMap(idx -> pollAnswerOps.opsForValue().get("pool-answer:" + id + ":" + idx))
-                                .collect(Collectors.toList())
-                                .map(answers -> ApiPoll.from(poll, answers.stream().toList()))).single();
+                        .collect(Collectors.toList())
+                        .map(answers -> ApiPoll.from(poll, answers.stream().toList()))).single();
     }
 
-    //33333333333333333333333333333333333333333333333
-    //333333333 here 33333333333333333333333333333333
-    //33333333333333333333333333333333333333333333333
-//    public Mono<ApiPoll> showPollResult(String id) {
-//        return pollsOps.opsForValue().get("poll:" +id)
-//                .flatMapMany(poll -> Flux.range(0, poll.getOptions().size())
-//                        .flatMap(idx -> pollAnswerOps.opsForValue().get("pool-answer:" + id + ":" + idx))
-//                                .collect(Collectors.toList())
-//                                .map(ApiPoll.from(poll,))
-//
-//                        );
-//
-//    }
-
-    @Override
-    public void run(String... args) throws Exception {
+    private void chachingYou() {
         Flux.interval(Duration.ofMillis(1000))
-                .subscribe(tick -> {
+                .map(tick -> {
                     //iterate on the ids and get all the polls
-                    idsOps.opsForSet().members("ids")
+                    return idsOps.opsForSet().members("ids")
                             .flatMap(id -> pollsOps.opsForValue().get("poll:" + id)
                                     .flatMapMany(poll -> Flux.range(0, poll.getOptions().size())
                                             .flatMap(idx -> pollAnswerOps.opsForValue().get("pool-answer:" + id + ":" + idx))
-                                            //collect the answers to a list
                                             .collect(Collectors.toList())
-                                            //for each answer i need to print the pool
-                                            //and the number of answers for each option
-                                            .map(answers -> {
-                                                System.out.println(ApiPoll.from(poll, answers));
-                                                return Mono.empty();
-                                            })
-                                    )
+                                            .map(answers ->{
+                                                System.out.println("bla bla");
+                                                return  ApiPoll.from(poll, answers.stream().toList());
+                                            }))
+                                             .map(apiPoll->polls.put(id,apiPoll))
 
-                            ).subscribe();
+                            );
 
-                });
+                }).subscribe();
     }
+
+    @Override
+    public void run(String... args) throws Exception {
+        chachingYou();
+        Thread.sleep(4000);
+        polls.forEach((key, value) -> System.out.println(key + " " + value));
+    }
+
+//    public static void main(String[] args) {
+//        Mono.just("my name is john wick").subscribe(System.out::println);
+//    }
 }

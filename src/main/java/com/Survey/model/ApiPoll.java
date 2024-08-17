@@ -5,6 +5,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -32,6 +33,10 @@ public class ApiPoll {
         return new ApiPoll(poll.getQuestion(), poll.getCreatedAt(), poll.getActiveFrom(), poll.getActiveTill(), answersAndNumbers);
     }
 
+    public static boolean checkIfNotStarted(ApiPoll apiPoll) {
+        return Instant.now().isBefore(Instant.ofEpochMilli(apiPoll.getActiveFrom()));
+
+    }
 
 }
 

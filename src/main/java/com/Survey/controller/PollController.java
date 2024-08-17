@@ -30,7 +30,7 @@ public class PollController {
         return pollService.getPollById(id);
     }
 
-    @PostMapping("/{id}/{answerNumber}")
+    @PostMapping("/answer")
     public Mono<Boolean> answerPoll(@RequestParam String id,
                                     @RequestParam Integer answerNumber) {
         return pollService.answerPoll(id, answerNumber);

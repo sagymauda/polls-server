@@ -1,4 +1,4 @@
-package com.Survey.repository;
+package com.Survey.config;
 
 import com.Survey.model.RedisPoll;
 import org.springframework.beans.factory.annotation.Autowired;

@@ -29,44 +29,36 @@ public class PollService {
     @Autowired
     private ReactiveRedisOperations<String, Integer> pollAnswerOps;
 
+    @Autowired
+    PollsCache pollsCache;
+
 
     public Flux<ApiPoll> getAll() {
-        return Flux.fromIterable(PollsCache.polls.values().stream().filter(ApiPoll::checkIfNotStarted).toList());
+        return Flux.fromIterable(pollsCache.polls.values().stream().filter(ApiPoll::checkIfStarted).toList());
     }
 
-    public Mono<Boolean> save(RedisPoll poll) {
-        String id = UUID.randomUUID().toString();
-        return pollsOps.opsForValue().set("poll:" + id, poll).then(
-                idsOps.opsForSet().add("ids", id).map(i -> true)
-        );
+    //shshaf un comment it please , do i need to return redis poll because i dont have any answers yet ?
+    public Mono<ApiPoll> save(RedisPoll poll) {
+//        String id = UUID.randomUUID().toString();
+//        return pollsOps.opsForValue().set("poll:" + id, poll).then(
+//                idsOps.opsForSet().add("ids", id).map(i -> true));
+        return Mono.empty();
     }
-//33333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333
-    //shahaf can u tell me how i return the right thing here                                                                333333
-    // i want to see if the poll is between start and end time and if so increment it                                       333333
-    //but if not then should i return false  ' i cant seem to mape the map work here and how i wont return null at the end  333333
-    //in the rest of the method i implemented wht u asked me to                                                             333333
-    //3333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333
+
+    //can u uncomment it and see how i fix it ?
     public Mono<Boolean> answerPoll(String id, Integer answerNumber) {
-        return pollsOps.opsForValue().get("poll:" + id).map(poll -> {
-            if (Instant.now().isAfter(Instant.ofEpochMilli(poll.getActiveFrom()))
-                    || Instant.now().isBefore(Instant.ofEpochMilli(poll.getActiveTill()))) {
-                pollAnswerOps.opsForValue().increment("pool-answer:" + id + ":" + answerNumber).map(i -> true);
-            } else {
-                return false;
-            }
-
-            return null;
-        });
+//        return pollsOps.opsForValue().get("poll:" + id).filter(ApiPoll::isActivePoll).map(
+//                pollAnswerOps.opsForValue().increment("pool-answer:" + id + ":" + answerNumber).map(i -> true));
+        return Mono.empty();
 
     }
+
 
     public Mono<ApiPoll> getPollById(String id) {
-        ApiPoll apiPoll = PollsCache.polls.get("poll:" + id);
-        if (ApiPoll.checkIfNotStarted(apiPoll)) {
+        ApiPoll apiPoll = pollsCache.polls.get("poll:" + id);
+        if (apiPoll != null && ApiPoll.checkIfStarted(apiPoll)) {
             return Mono.just(apiPoll);
-        } else {
-            return Mono.empty();
         }
-
+        return Mono.empty();
     }
 }

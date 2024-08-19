@@ -28,12 +28,11 @@ public class PollsCache implements CommandLineRunner {
     @Autowired
     private ReactiveRedisOperations<String, Integer> pollAnswerOps;
 
-    public static HashMap<String, ApiPoll> polls = new HashMap<>();
+    public HashMap<String, ApiPoll> polls = new HashMap<>();
 
     private void pollsCache() {
         Flux.interval(Duration.ofMillis(1000))
                 .flatMap(tick -> {
-                    //iterate on the ids and get all the polls
                     return idsOps.opsForSet().members("ids")
                             .flatMap(id -> pollsOps.opsForValue().get("poll:" + id)
                                     .flatMapMany(poll -> Flux.range(0, poll.getOptions().size())

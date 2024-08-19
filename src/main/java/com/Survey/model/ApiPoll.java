@@ -27,16 +27,20 @@ public class ApiPoll {
 
     public static ApiPoll from(RedisPoll poll, List<Integer> answers) {
         List<OptionToAnswer> answersAndNumbers = new ArrayList<>();
-        for (int i = 0; i < answers.size(); i++) {
-            answersAndNumbers.add(new OptionToAnswer(poll.getOptions().get(i), answers.get(i)));
-        }
+        answers.forEach(i -> answersAndNumbers.add(new OptionToAnswer(poll.getOptions().get(i), answers.get(i))));
         return new ApiPoll(poll.getQuestion(), poll.getCreatedAt(), poll.getActiveFrom(), poll.getActiveTill(), answersAndNumbers);
     }
 
-    public static boolean checkIfNotStarted(ApiPoll apiPoll) {
+    public static boolean checkIfStarted(ApiPoll apiPoll) {
         return Instant.now().isBefore(Instant.ofEpochMilli(apiPoll.getActiveFrom()));
 
     }
+
+    public static boolean isActivePoll(RedisPoll poll) {
+        return Instant.now().isAfter(Instant.ofEpochMilli(poll.getActiveFrom()))
+                || Instant.now().isBefore(Instant.ofEpochMilli(poll.getActiveTill()));
+    }
+
 
 }
 

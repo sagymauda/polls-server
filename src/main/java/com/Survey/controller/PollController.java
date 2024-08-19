@@ -21,7 +21,7 @@ public class PollController {
     }
 
     @PostMapping
-    public Mono<Boolean> save(@RequestBody RedisPoll poll) {
+    public Mono<ApiPoll> save(@RequestBody RedisPoll poll) {
         return pollService.save(poll);
     }
 

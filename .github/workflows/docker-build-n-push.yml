@@ -1,5 +1,5 @@
 
-name: Linux_Container_Workflow
+name: Docker Build & Push
 
 on:
   workflow_dispatch:
@@ -8,6 +8,11 @@ on:
         description: 'version'
         required: false
         type: string
+      lock_image:
+        description: 'lock image'
+        default: true
+        type: boolean
+        required: false
 
 jobs:
   verify-and-build-image:
@@ -24,7 +29,7 @@ jobs:
         uses: supercharge/redis-github-action@1.7.0
         with:
           redis-version: 7
-      - name: Build with Maven
+      - name: Build image
         run: mvn -B clean verify spring-boot:build-image --file pom.xml
 
 #      - name: Configure Git user
@@ -37,12 +42,12 @@ jobs:
 #        env:
 #          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Set Release version env variable1
-        if: github.event_name == 'workflow_dispatch' && github.event.inputs.version == ''
+      - name: Set Release version from prj
+        if: github.event.inputs.version == ''
         run: echo "RELEASE_VERSION=$(mvn help:evaluate -Dexpression=project.version -q -DforceStdout)" >> $GITHUB_ENV
 
-      - name: Set Release version env variable2
-        if: github.event_name == 'workflow_dispatch' && github.event.inputs.version != ''
+      - name: Set Release version from user input
+        if: github.event.inputs.version != ''
         run: echo ${{ inputs.version }} >> $GITHUB_ENV
 
       - name: 'Login via Azure CLI'
@@ -50,7 +55,7 @@ jobs:
         with:
           creds: ${{ secrets.AZURE_CREDENTIALS }}
 
-      - name: 'Build and push image'
+      - name: Push image
         uses: azure/docker-login@v1
         with:
           login-server: ${{ secrets.REGISTRY_LOGIN_SERVER }}
@@ -60,5 +65,6 @@ jobs:
           docker tag polls-server:${{ env.RELEASE_VERSION }} ${{ secrets.REGISTRY_LOGIN_SERVER }}/polls-server:${{ env.RELEASE_VERSION }}
           docker push ${{ secrets.REGISTRY_LOGIN_SERVER }}/polls-server:${{ env.RELEASE_VERSION }}
 
-      - name: 'Lock image'
+      - name: Lock image
+        if: github.event.inputs.lock_image == true
         run: az acr repository update --name wiplydockerregistery --image polls-server:${{ env.RELEASE_VERSION }} --write-enabled false

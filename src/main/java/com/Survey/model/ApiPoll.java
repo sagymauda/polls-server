@@ -4,7 +4,9 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
+
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -44,24 +46,25 @@ public class ApiPoll {
                 .collect(Collectors.toList());
         return new ApiPoll(poll.getId(), poll.getQuestion(), poll.getCreatedAt(), poll.getActiveFrom(), poll.getActiveTill(), collect);
     }
-    public static ApiPoll from(RedisPoll poll,List<Integer> answers) {
 
-        List<OptionToAnswer> collect = poll.getOptions().stream()
-                .map(answer -> new OptionToAnswer(answer, 0))
-                .collect(Collectors.toList());
-        return new ApiPoll(poll.getId(), poll.getQuestion(), poll.getCreatedAt(), poll.getActiveFrom(), poll.getActiveTill(), collect);
+    public static ApiPoll from(RedisPoll poll, List<Integer> answers) {
+        List<OptionToAnswer> optionToAnswers = poll.getOptions().stream().map(option -> new OptionToAnswer(option, null)).collect(Collectors.toList());
+        for (int i = 0; i < answers.size(); i++) {
+            optionToAnswers.get(i).setCounter(answers.get(i));
+        }
+        return new ApiPoll(poll.getId(), poll.getQuestion(), poll.getCreatedAt(), poll.getActiveFrom(), poll.getActiveTill(), optionToAnswers);
     }
 
-    public  RedisPoll toRedisPoll() {
-        return new RedisPoll(this.getId(),this.getQuestion(),this.getOptions(), this.getCreatedAt(), this.getActiveFrom(), this.getActiveTill());
+    public RedisPoll toRedisPoll() {
+        return new RedisPoll(this.getId(), this.getQuestion(), this.getOptions(), this.getCreatedAt(), this.getActiveFrom(), this.getActiveTill());
     }
 
-    public  boolean checkIfStarted() {
+    public boolean checkIfStarted() {
         return Instant.now().isAfter(Instant.ofEpochMilli(this.getActiveFrom()));
 
     }
 
-    public  boolean isActivePoll() {
+    public boolean isActivePoll() {
         return Instant.now().isAfter(Instant.ofEpochMilli(this.getActiveFrom()))
                 || Instant.now().isBefore(Instant.ofEpochMilli(this.getActiveTill()));
     }

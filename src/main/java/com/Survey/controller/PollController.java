@@ -1,7 +1,6 @@
 package com.Survey.controller;
 
 import com.Survey.model.ApiPoll;
-import com.Survey.model.RedisPoll;
 import com.Survey.service.PollService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -21,12 +20,12 @@ public class PollController {
     }
 
     @PostMapping
-    public Mono<ApiPoll> save(@RequestBody RedisPoll poll) {
+    public Mono<ApiPoll> save(@RequestBody ApiPoll poll) {
         return pollService.save(poll);
     }
 
-    @GetMapping("/one")
-    public Mono<ApiPoll> getPollById(@RequestParam String id) {
+    @GetMapping("/{id}")
+    public Mono<ApiPoll> getPollById(@PathVariable String id) {
         return pollService.getPollById(id);
     }
 

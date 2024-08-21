@@ -1,5 +1,6 @@
 package com.Survey.repository;
 
+import com.Survey.model.ApiPoll;
 import com.Survey.model.RedisPoll;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -23,28 +24,30 @@ public class PollRepo {
     @Autowired
     private ReactiveRedisOperations<String, Integer> pollAnswerOps;
 
-    public Mono<Boolean> saveRedisPoll(String id , RedisPoll redisPoll){
-       return pollsOps.opsForValue().set("poll:" + id, redisPoll);
-    }
+    private static String pollPrefix = "poll:";
+    private static String idsPrefix = "ids";
+    private static String pollAnswerPrefix = "poll-Answer:";
 
-    public  Mono<Long>  saveRedisId(String id ){
-       return idsOps.opsForSet().add("ids", id);
+    public Mono<ApiPoll> save(String id , RedisPoll redisPoll){
+       return pollsOps.opsForValue().set(pollPrefix + id, redisPoll)
+               .then(idsOps.opsForSet().add(idsPrefix, id)).then(getPoll(id).map(ApiPoll::from));
+
     }
 
     public  Mono<Boolean>  answerPoll(String id, Integer answerNumber){
-        return pollAnswerOps.opsForValue().increment("poll-answer:" + id + ":" + answerNumber).map(i -> true);
+        return pollAnswerOps.opsForValue().increment(pollAnswerPrefix + id + ":" + answerNumber).map(i -> true);
     }
 
     public  Mono<RedisPoll>  getPoll(String id){
-        return pollsOps.opsForValue().get("poll:" + id);
+        return pollsOps.opsForValue().get(pollPrefix + id);
     }
 
     public Flux<String> getIds(){
-        return idsOps.opsForSet().members("ids");
+        return idsOps.opsForSet().members(idsPrefix);
     }
 
     public Mono<Integer> getPollAnswer(String id , Integer answerNumber){
-        return pollAnswerOps.opsForValue().get("poll-answer:" + id + ":" + answerNumber);
+        return pollAnswerOps.opsForValue().get(pollAnswerPrefix+ id + ":" + answerNumber);
     }
 
 

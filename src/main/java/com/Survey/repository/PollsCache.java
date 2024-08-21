@@ -8,6 +8,7 @@ import org.springframework.stereotype.Component;
 import reactor.core.publisher.Flux;
 import java.time.Duration;
 import java.util.HashMap;
+import java.util.List;
 import java.util.stream.Collectors;
 
 @Component
@@ -16,7 +17,15 @@ public class PollsCache implements CommandLineRunner {
     @Autowired
     private PollRepo pollRepo;
 
-    public HashMap<String, ApiPoll> polls = new HashMap<>();
+    private  HashMap<String, ApiPoll> polls = new HashMap<>();
+
+    public List<ApiPoll> getAllCachePolls(){
+       return polls.values().stream().toList();
+    }
+
+    public ApiPoll getCachePoll(String id){
+        return polls.get(id);
+    }
 
     private void cachePolls() {
         Flux.interval(Duration.ofMillis(1000))

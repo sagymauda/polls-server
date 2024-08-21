@@ -20,24 +20,23 @@ public class PollService {
     private PollRepo pollRepo;
 
     public Flux<ApiPoll> getAll() {
-        return Flux.fromIterable(pollsCache.polls.values().stream().filter(ApiPoll::checkIfStarted).toList());
+        return Flux.fromIterable(pollsCache.getAllCachePolls().stream().filter(ApiPoll::checkIfStarted).toList());
     }
 
     public Mono<ApiPoll> save(ApiPoll poll) {
         String id = UUID.randomUUID().toString();
         poll.setId(id);
         RedisPoll redisPoll = poll.toRedisPoll();
-        return pollRepo.saveRedisPoll(id, redisPoll).then(
-                pollRepo.saveRedisId(id)).then(pollRepo.getPoll(id).map(ApiPoll::from));
+        return pollRepo.save(id, redisPoll);
     }
 
     public Mono<Boolean> answerPoll(String id, Integer answerNumber) {
-        ApiPoll apiPoll = pollsCache.polls.get(id);
+        ApiPoll apiPoll = pollsCache.getCachePoll(id);
         return (apiPoll.isActivePoll() ? pollRepo.answerPoll(id, answerNumber) : Mono.just(false));
     }
 
     public Mono<ApiPoll> getPollById(String id) {
-        ApiPoll apiPoll = pollsCache.polls.get(id);
+        ApiPoll apiPoll = pollsCache.getCachePoll(id);;
         return ((apiPoll != null&& apiPoll.checkIfStarted()) ? Mono.just(apiPoll) : Mono.empty());
 
     }

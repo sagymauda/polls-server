@@ -38,9 +38,12 @@ public class PollsLoader implements CommandLineRunner {
         RedisPoll poll1 = new RedisPoll(null,"is sagy a god ", List.of("yes", "sure", "maybe"),  Instant.now().minus(1L, ChronoUnit.HOURS).toEpochMilli(),   Instant.now().minus(1L, ChronoUnit.HOURS).toEpochMilli(),   Instant.now().plus(1L, ChronoUnit.HOURS).toEpochMilli());
         RedisPoll poll2 = new RedisPoll(null,"is shahaf a skipper ", List.of("yes", "no"),   Instant.now().minus(1L, ChronoUnit.HOURS).toEpochMilli(), Instant.now().minus(1L, ChronoUnit.HOURS).toEpochMilli(),   Instant.now().plus(1L, ChronoUnit.HOURS).toEpochMilli());
         RedisPoll poll3 = new RedisPoll(null,"is gal adrek ", List.of("yes", "no", "sure", "maybe"),   Instant.now().minus(1L, ChronoUnit.HOURS).toEpochMilli(),  Instant.now().minus(1L, ChronoUnit.HOURS).toEpochMilli(),   Instant.now().plus(1L, ChronoUnit.HOURS).toEpochMilli());
+        RedisPoll poll4 = new RedisPoll(null,"are you gonna failed", List.of("yes", "no", "sure", "maybe"),   Instant.now().plus(5, ChronoUnit.DAYS).toEpochMilli(),  Instant.now().plus(10, ChronoUnit.DAYS).toEpochMilli(),   Instant.now().plus(30, ChronoUnit.DAYS).toEpochMilli());
+        RedisPoll poll5 = new RedisPoll(null,"are you failing 2", List.of("yes", "no", "sure", "maybe"),   Instant.now().plus(5, ChronoUnit.DAYS).toEpochMilli(),  Instant.now().plus(15, ChronoUnit.DAYS).toEpochMilli(),   Instant.now().minus(10, ChronoUnit.DAYS).toEpochMilli());
+
 
         factory.getReactiveConnection().serverCommands().flushAll()
-                .thenMany(Flux.just(poll1, poll2, poll3)
+                .thenMany(Flux.just(poll1, poll2, poll3,poll4,poll5)
                         .flatMap(poll -> {
                             String id = UUID.randomUUID().toString();
                             //inserting every poll to the polls redis

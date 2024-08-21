@@ -2,12 +2,12 @@ package com.Survey.service;
 
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
-
 class PollServiceTest {
+
 
     @Test
     void getAll() {
+        getAll();
     }
 
     @Test

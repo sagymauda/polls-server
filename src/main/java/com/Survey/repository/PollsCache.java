@@ -40,7 +40,6 @@ public class PollsCache implements CommandLineRunner {
                 }).subscribe(p -> polls.put(p.getFirst(), p.getSecond()));
     }
 
-
     @Override
     public void run(String... args) throws Exception {
         cachePolls();

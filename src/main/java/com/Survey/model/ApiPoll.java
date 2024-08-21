@@ -12,7 +12,6 @@ import java.util.stream.Collectors;
 @AllArgsConstructor
 @NoArgsConstructor
 @ToString
-
 public class ApiPoll {
 
     private String id;
@@ -28,6 +27,15 @@ public class ApiPoll {
     private Long activeTill;
 
     private List<OptionToAnswer> answers;
+
+    public ApiPoll(String id, String question, List<String> options, Long createdAt, Long activeFrom, Long activeTill) {
+        this.id = id;
+        this.question = question;
+        this.options = options;
+        this.createdAt = createdAt;
+        this.activeFrom = activeFrom;
+        this.activeTill = activeTill;
+    }
 
     public ApiPoll(String id, String question, Long createdAt, Long activeFrom, Long activeTill, List<OptionToAnswer> answers) {
         this.id = id;
@@ -64,7 +72,7 @@ public class ApiPoll {
 
     public boolean isActivePoll() {
         return Instant.now().isAfter(Instant.ofEpochMilli(this.getActiveFrom()))
-                || Instant.now().isBefore(Instant.ofEpochMilli(this.getActiveTill()));
+                && Instant.now().isBefore(Instant.ofEpochMilli(this.getActiveTill()));
     }
 
 }

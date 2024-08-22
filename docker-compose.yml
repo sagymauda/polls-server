@@ -1,12 +1,15 @@
 services:
   redis:
     image: 'redis:latest'
+    #container_name: "redis"
     ports:
       - '6379:6379'
 
   polls-survey:
     build:
       context: .
+    environment:
+      - REDIS_HOST=redis-retool
     ports:
       - "8080:8080"
     depends_on:

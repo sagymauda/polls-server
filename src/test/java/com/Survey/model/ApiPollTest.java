@@ -1,14 +1,14 @@
 package com.Survey.model;
 
+import org.junit.Before;
 import org.junit.jupiter.api.Test;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
-import java.util.ArrayList;
 import java.util.List;
-
 import static org.junit.Assert.assertEquals;
 
 class ApiPollTest {
+
 
    ApiPoll poll = new ApiPoll("id","is sagi a god",  Instant.now().minus(1,
            ChronoUnit.HOURS).toEpochMilli(),

@@ -7,6 +7,7 @@ import lombok.ToString;
 import java.time.Instant;
 import java.util.List;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 @Data
 @AllArgsConstructor
@@ -54,6 +55,10 @@ public class ApiPoll {
     }
 
     public static ApiPoll from(RedisPoll poll, List<Integer> answers) {
+
+//        List<OptionToAnswer> points = IntStream.rangeClosed(0, poll.getOptions().size()-1).boxed()
+//                .map(x -> new OptionToAnswer(poll.getOptions().get(x), answers.get(x)))
+//                .toList();
         List<OptionToAnswer> optionToAnswers = poll.getOptions().stream().map(option -> new OptionToAnswer(option, null)).collect(Collectors.toList());
         for (int i = 0; i < answers.size(); i++) {
             optionToAnswers.get(i).setCounter(answers.get(i));

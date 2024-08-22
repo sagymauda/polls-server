@@ -1,70 +1,73 @@
 package com.Survey.integration;
 
 import com.Survey.model.ApiPoll;
-import com.Survey.model.OptionToAnswer;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.web.client.RestTemplate;
-
-import java.net.URI;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @Tag("integration-test")
 public class ITTestSimple {
 
     private final RestTemplate restTemplate = new RestTemplate();
 
-    ApiPoll poll = new ApiPoll("1","what if god was one of us ",List.of("yes", "sure", "maybe"),
-            Instant.now().minus(1, ChronoUnit.HOURS).toEpochMilli(),
-            Instant.now().minus(1, ChronoUnit.HOURS).toEpochMilli(),
+    ApiPoll poll = new ApiPoll("1", "what if god was one of us ", List.of("yes", "sure", "maybe"),
+            Instant.now().minus(1L, ChronoUnit.HOURS).toEpochMilli(),
+            Instant.now().minus(1L, ChronoUnit.HOURS).toEpochMilli(),
+            Instant.now().plus(1L, ChronoUnit.HOURS).toEpochMilli());
+
+    ApiPoll failPoll = new ApiPoll("1", "is it the sound of silence", List.of("yes", "sure", "maybe"),
+            Instant.now().plus(5, ChronoUnit.HOURS).toEpochMilli(),
+            Instant.now().plus(10, ChronoUnit.HOURS).toEpochMilli(),
             Instant.now().plus(1, ChronoUnit.HOURS).toEpochMilli());
 
     @Test
-    public void getAll() {
+    public void getAll() throws JsonProcessingException, InterruptedException {
         String body = restTemplate.getForEntity("http://localhost:8080/poll", String.class).getBody();
         Assertions.assertTrue(
-                body.contains("is gal adrek ")&&
-                         body.contains("is sagy a god ")&&
-                         body.contains("is shahaf a skipper "));
+                body.contains("is gal adrek ") &&
+                        body.contains("is sagy a god ") &&
+                        body.contains("is shahaf a skipper "));
         Assertions.assertFalse(
-                body.contains("are you gonna failed")&&
-                         body.contains("are you failing 2"));
-    }
+                body.contains("are you gonna failed") &&
+                        body.contains("are you failing 2"));
 
 
-    @Test
-    public void save(){
+        //save
+        String apiPoll = restTemplate.postForEntity("http://localhost:8080/poll", poll, String.class).getBody();
+        String failingOne = restTemplate.postForEntity("http://localhost:8080/poll", failPoll, String.class).getBody();
 
-        String body = restTemplate.postForEntity("http://localhost:8080/poll", poll, String.class).getBody();
-        System.out.println(body);
-        assert body != null;
-        Assertions.assertTrue(body.contains("what if god was one of us") );
-        Assertions.assertTrue(body.contains("yes") );
-        Assertions.assertTrue(body.contains("sure") );
-        Assertions.assertTrue(body.contains("maybe") );
-    }
+        ObjectMapper mapper = new ObjectMapper();
+        JsonNode rootNode = mapper.readTree(apiPoll);
+        JsonNode id = rootNode.path("id");
 
-    //yo big boss got a problem here every time i restart it i need a different id how would i fix it ?
-    @Test
-    public void getPollById(){
-        String body = restTemplate.getForEntity("http://localhost:8080/poll/930511fb-f59b-4a8e-9fb4-2ef4a772f05d", String.class).getBody();
-        System.out.println("get by id return"+ body);
-        assert body != null;
-        Assertions.assertTrue(body.contains("what if god was one of us"));
-        Assertions.assertTrue(body.contains("930511fb-f59b-4a8e-9fb4-2ef4a772f05d"));
+        JsonNode rootNodeFailPoll = mapper.readTree(failingOne);
+        JsonNode idFailPoll = rootNodeFailPoll.path("id");
 
-    }
+        Assertions.assertTrue(apiPoll.contains("what if god was one of us"));
+        Assertions.assertTrue(apiPoll.contains("yes"));
+        Assertions.assertTrue(apiPoll.contains("sure"));
+        Assertions.assertTrue(apiPoll.contains("maybe"));
 
-    @Test
-    public void answerPoll(){
-        String body = restTemplate.postForEntity("http://localhost:8080/poll/930511fb-f59b-4a8e-9fb4-2ef4a772f05d?answerNumber=3",null, String.class).getBody();
-        System.out.println("get by id return " + body);
-        Assertions.assertTrue(body.contains("true"));
+        //getById
+        Thread.sleep(1000);
+        String failPoll = restTemplate.getForEntity("http://localhost:8080/poll/" + idFailPoll.asText(), String.class).getBody();
+        String successPoll =  restTemplate.getForEntity("http://localhost:8080/poll/" + id.asText(), String.class).getBody();
+        Assertions.assertTrue(failPoll== null);
+
+        Assertions.assertTrue(successPoll.contains("what if god was one of us"));
+        Assertions.assertTrue(successPoll.contains(id.textValue()));
+
+
+        //answer poll
+        String answer =restTemplate.postForEntity("http://localhost:8080/poll/" + id.asText() + "?answerNumber=2", null, String.class).getBody();
+        Assertions.assertTrue(answer.contains("true"));
 
     }
 

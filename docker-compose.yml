@@ -1,7 +1,7 @@
 services:
   redis:
     image: 'redis:latest'
-    #container_name: "redis"
+    container_name: "redis"
     ports:
       - '6379:6379'
 
@@ -9,7 +9,7 @@ services:
     build:
       context: .
     environment:
-      - REDIS_HOST=redis-retool
+      - spring_data_redis_host=redis
     ports:
       - "8080:8080"
     depends_on:

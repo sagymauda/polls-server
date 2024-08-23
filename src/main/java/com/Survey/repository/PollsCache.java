@@ -1,51 +1,47 @@
 package com.Survey.repository;
 
 import com.Survey.model.ApiPoll;
-import com.Survey.model.RedisPoll;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.CommandLineRunner;
-import org.springframework.data.redis.core.ReactiveRedisOperations;
 import org.springframework.data.util.Pair;
 import org.springframework.stereotype.Component;
 import reactor.core.publisher.Flux;
 import java.time.Duration;
 import java.util.HashMap;
+import java.util.List;
 import java.util.stream.Collectors;
 
 @Component
 public class PollsCache implements CommandLineRunner {
 
-    @Qualifier("reactiveRedisPoll")
     @Autowired
-    private ReactiveRedisOperations<String, RedisPoll> pollsOps;
+    private PollRepo pollRepo;
 
-    @Qualifier("reactiveRedisTemplateString")
-    @Autowired
-    private ReactiveRedisOperations<String, String> idsOps;
+    private  HashMap<String, ApiPoll> polls = new HashMap<>();
 
-    @Qualifier("reactiveRedisTemplateInteger")
-    @Autowired
-    private ReactiveRedisOperations<String, Integer> pollAnswerOps;
+    public List<ApiPoll> getAllCachePolls(){
+       return polls.values().stream().toList();
+    }
 
-    public static HashMap<String, ApiPoll> polls = new HashMap<>();
+    public ApiPoll getCachePoll(String id){
+        return polls.get(id);
+    }
 
-    private void pollsCache() {
+    private void cachePolls() {
         Flux.interval(Duration.ofMillis(1000))
                 .flatMap(tick -> {
-                    //iterate on the ids and get all the polls
-                    return idsOps.opsForSet().members("ids")
-                            .flatMap(id -> pollsOps.opsForValue().get("poll:" + id)
+                    return pollRepo.getIds()
+                            .flatMap(id -> pollRepo.getPoll(id)
                                     .flatMapMany(poll -> Flux.range(0, poll.getOptions().size())
-                                            .flatMap(idx -> pollAnswerOps.opsForValue().get("pool-answer:" + id + ":" + idx))
+                                            .flatMap(idx ->pollRepo.getPollAnswer(id ,idx))
                                             .collect(Collectors.toList())
-                                            .map(answers -> Pair.of(id, ApiPoll.from(poll, answers.stream().toList()))))
+                                            .map(answers -> Pair.of(id, ApiPoll.from(poll,answers.stream().toList()))))
                             );
                 }).subscribe(p -> polls.put(p.getFirst(), p.getSecond()));
     }
 
     @Override
     public void run(String... args) throws Exception {
-        pollsCache();
+        cachePolls();
     }
 }

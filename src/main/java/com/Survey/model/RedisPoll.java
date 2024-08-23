@@ -8,14 +8,23 @@ import java.util.List;
 @NoArgsConstructor
 public class RedisPoll {
 
+    private String id;
+
     private String question;
 
     private List<String> options;
 
-    private Integer createdAt;
+    private Long createdAt;
 
-    private Integer activeFrom;
+    private Long activeFrom;
 
-    private Integer activeTill;
+    private Long activeTill;
 
+    public RedisPoll(String question, List<String> options, Long createdAt, Long activeFrom, Long activeTill) {
+        this.question = question;
+        this.options = options;
+        this.createdAt = createdAt;
+        this.activeFrom = activeFrom;
+        this.activeTill = activeTill;
+    }
 }

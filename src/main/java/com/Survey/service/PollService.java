@@ -2,11 +2,9 @@ package com.Survey.service;
 
 import com.Survey.model.ApiPoll;
 import com.Survey.model.RedisPoll;
+import com.Survey.repository.PollRepo;
 import com.Survey.repository.PollsCache;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.data.redis.core.ReactiveRedisOperations;
-import org.springframework.data.util.Pair;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -15,35 +13,34 @@ import java.util.UUID;
 @Service
 public class PollService {
 
-    @Qualifier("reactiveRedisPoll")
     @Autowired
-    private ReactiveRedisOperations<String, RedisPoll> pollsOps;
+    private PollsCache pollsCache;
 
-    @Qualifier("reactiveRedisTemplateString")
     @Autowired
-    private ReactiveRedisOperations<String, String> idsOps;
-
-    @Qualifier("reactiveRedisTemplateInteger")
-    @Autowired
-    private ReactiveRedisOperations<String, Integer> pollAnswerOps;
+    private PollRepo pollRepo;
 
     public Flux<ApiPoll> getAll() {
-        return Flux.fromIterable(PollsCache.polls.values());
+        return Flux.fromIterable(pollsCache.getAllCachePolls()).filter(ApiPoll::checkIfStarted);
     }
 
-    public Mono<Boolean> save(RedisPoll poll) {
+    public Mono<ApiPoll> save(ApiPoll poll) {
         String id = UUID.randomUUID().toString();
-        return pollsOps.opsForValue().set("poll:" + id, poll).then(
-                idsOps.opsForSet().add("ids", id).map(i -> true)
-        );
+        poll.setId(id);
+        RedisPoll redisPoll = poll.toRedisPoll();
+        return pollRepo.save(id, redisPoll);
     }
 
     public Mono<Boolean> answerPoll(String id, Integer answerNumber) {
-        return pollAnswerOps.opsForValue().increment("pool-answer:" + id + ":" + answerNumber).map(i -> true);
+        ApiPoll apiPoll = pollsCache.getCachePoll(id);
+        if(apiPoll.getAnswers().size()<answerNumber || answerNumber>0){
+            return Mono.just(false);
+        }
+        return (apiPoll.isActivePoll() ? pollRepo.answerPoll(id, answerNumber) : Mono.just(false));
     }
 
     public Mono<ApiPoll> getPollById(String id) {
-       return Mono.just(PollsCache.polls.get("poll:" + id)); 
-    }
+        ApiPoll apiPoll = pollsCache.getCachePoll(id);
+        return ((apiPoll != null&& apiPoll.checkIfStarted()) ? Mono.just(apiPoll) : Mono.empty());
 
+    }
 }

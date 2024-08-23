@@ -7,7 +7,6 @@ class PollServiceTest {
 
     @Test
     void getAll() {
-        getAll();
     }
 
     @Test

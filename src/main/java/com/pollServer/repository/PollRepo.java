@@ -1,0 +1,67 @@
+package com.pollServer.repository;
+
+import com.pollServer.model.ApiPoll;
+import com.pollServer.model.RedisPoll;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.data.redis.core.ReactiveRedisOperations;
+import org.springframework.stereotype.Repository;
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
+
+@Repository
+public class PollRepo {
+
+    @Qualifier("reactiveRedisPoll")
+    @Autowired
+    private ReactiveRedisOperations<String, RedisPoll> pollsOps;
+
+    @Qualifier("reactiveRedisTemplateString")
+    @Autowired
+    private ReactiveRedisOperations<String, String> idsOps;
+
+    @Qualifier("reactiveRedisTemplateInteger")
+    @Autowired
+    private ReactiveRedisOperations<String, Integer> pollAnswerOps;
+
+    //big letters
+    private static final String POLL_PREFIX = "poll:";
+    private static final String IDS_PREFIX = "ids";
+    private static final String POLL_ANSWER_PREFIX = "poll-answer:";
+    private static final String SEPARATOR_PREFIX = ":";
+
+    public Mono<ApiPoll> save(String id , RedisPoll redisPoll){
+       return pollsOps.opsForValue().set(POLL_PREFIX + id, redisPoll)
+               .then(idsOps.opsForSet().add(IDS_PREFIX, id)).then(getPoll(id).map(ApiPoll::from));
+
+    } public Mono<Boolean> setPoll(String id , RedisPoll redisPoll){
+       return pollsOps.opsForValue().set(POLL_PREFIX + id, redisPoll);
+
+    }
+
+    public  Mono<Boolean>  answerPoll(String id, Integer answerNumber){
+        return pollAnswerOps.opsForValue().increment(POLL_ANSWER_PREFIX + id + SEPARATOR_PREFIX + answerNumber).map(i -> true);
+    }
+
+    public  Mono<Boolean>  setAnswerPollToZero(String id, Integer answerNumber){
+        return pollAnswerOps.opsForValue().set(POLL_ANSWER_PREFIX + id + SEPARATOR_PREFIX + answerNumber,0);
+    }
+
+    public  Mono<RedisPoll>  getPoll(String id){
+        return pollsOps.opsForValue().get(POLL_PREFIX + id);
+    }
+
+    public Flux<String> getIds(){
+        return idsOps.opsForSet().members(IDS_PREFIX);
+    }
+    public Mono<Long> setId(String id){
+        return idsOps.opsForSet().add(IDS_PREFIX,id);
+    }
+
+    public Mono<Integer> getPollAnswer(String id , Integer answerNumber){
+
+        return pollAnswerOps.opsForValue().get(POLL_ANSWER_PREFIX+ id + SEPARATOR_PREFIX + answerNumber).defaultIfEmpty(0);
+    }
+
+
+}

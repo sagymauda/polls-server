@@ -26,7 +26,7 @@ public class PollRepo {
 
     private static String pollPrefix = "poll:";
     private static String idsPrefix = "ids";
-    private static String pollAnswerPrefix = "poll-Answer:";
+    private static String pollAnswerPrefix = "poll-answer:";
 
     public Mono<ApiPoll> save(String id , RedisPoll redisPoll){
        return pollsOps.opsForValue().set(pollPrefix + id, redisPoll)

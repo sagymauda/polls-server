@@ -24,9 +24,10 @@ public class PollRepo {
     @Autowired
     private ReactiveRedisOperations<String, Integer> pollAnswerOps;
 
-    private static String pollPrefix = "poll:";
-    private static String idsPrefix = "ids";
-    private static String pollAnswerPrefix = "poll-Answer:";
+    //big letters
+    private static final String pollPrefix = "poll:";
+    private static final String idsPrefix = "ids";
+    private static final String pollAnswerPrefix = "poll-Answer:";
 
     public Mono<ApiPoll> save(String id , RedisPoll redisPoll){
        return pollsOps.opsForValue().set(pollPrefix + id, redisPoll)

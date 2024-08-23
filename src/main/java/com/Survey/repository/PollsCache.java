@@ -28,7 +28,7 @@ public class PollsCache implements CommandLineRunner {
     }
 
     private void cachePolls() {
-        Flux.interval(Duration.ofMillis(1000))
+        Flux.interval(Duration.ofMillis(2000),Duration.ofMillis(1000))
                 .flatMap(tick -> {
                     return pollRepo.getIds()
                             .flatMap(id -> pollRepo.getPoll(id)

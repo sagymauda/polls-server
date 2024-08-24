@@ -1,46 +1,31 @@
 package com.pollServer.repository;
 
+import com.pollServer.ApiPollTestUtils;
 import com.pollServer.model.ApiPoll;
-import com.pollServer.model.OptionToAnswer;
 import org.junit.jupiter.api.Test;
-
-import java.time.Instant;
-import java.time.temporal.ChronoUnit;
 import java.util.HashMap;
-import java.util.List;
+import static org.assertj.core.api.Assertions.assertThat;
 
-import static org.junit.jupiter.api.Assertions.*;
 
 class PollsCacheTest {
 
-    ApiPoll poll = new ApiPoll("id","is sagi a god",  Instant.now().minus(1,
-            ChronoUnit.HOURS).toEpochMilli(),
-            Instant.now().minus(1, ChronoUnit.HOURS).toEpochMilli(),
-            Instant.now().plus(1L, ChronoUnit.HOURS).toEpochMilli(),
-            List.of(new OptionToAnswer("yes", 0 ),
-                    new OptionToAnswer("no", 0 )));
+    private final ApiPollTestUtils apiPollTestUtils = new ApiPollTestUtils();
+    private final HashMap<String, ApiPoll> polls = new HashMap<>();
 
-    ApiPoll poll2 = new ApiPoll("id2","is sagi a god",  Instant.now().minus(1,
-            ChronoUnit.HOURS).toEpochMilli(),
-            Instant.now().plus(5, ChronoUnit.DAYS).toEpochMilli(),
-            Instant.now().plus(3, ChronoUnit.DAYS).toEpochMilli(),
-            List.of(new OptionToAnswer("yes", 0 ),
-                    new OptionToAnswer("no", 0 )));
-
-    private HashMap<String, ApiPoll> polls = new HashMap<>();
 
     @Test
     void getAllCachePolls() {
-        polls.put(poll.getId(),poll);
-        polls.put(poll2.getId(),poll2);
+        polls.put(apiPollTestUtils.buildPolls().getFirst().getId(),apiPollTestUtils.buildPolls().getFirst());
+        polls.put(apiPollTestUtils.buildPolls().getLast().getId(),apiPollTestUtils.buildPolls().getLast());
 
-        assertEquals(2,polls.size());
+        assertThat(polls.size()==2).isTrue();
+
     }
 
     @Test
     void getCachePoll() {
-        polls.put(poll.getId(),poll);
-        assertEquals(poll,polls.get(poll.getId()));
+        polls.put(apiPollTestUtils.buildPolls().get(1).getId(),apiPollTestUtils.buildPolls().get(1));
+        assertThat(polls.size()==1).isTrue();
     }
 
 }

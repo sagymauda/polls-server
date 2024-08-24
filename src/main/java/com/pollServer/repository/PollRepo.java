@@ -27,7 +27,7 @@ public class PollRepo {
     //big letters
     private static final String POLL_PREFIX = "poll:";
     private static final String IDS_PREFIX = "ids";
-    private static final String POLL_ANSWER_PREFIX = "poll-answer:";
+    private static final String POLL_ANSWER_PREFIX = "poll-answer";
     private static final String SEPARATOR_PREFIX = ":";
 
     public Mono<ApiPoll> save(String id , RedisPoll redisPoll){
@@ -44,7 +44,7 @@ public class PollRepo {
     }
 
     public  Mono<Boolean>  setAnswerPollToZero(String id, Integer answerNumber){
-        return pollAnswerOps.opsForValue().set(POLL_ANSWER_PREFIX + id + SEPARATOR_PREFIX + answerNumber,0);
+        return pollAnswerOps.opsForValue().set(POLL_ANSWER_PREFIX +SEPARATOR_PREFIX + id + SEPARATOR_PREFIX + answerNumber,0);
     }
 
     public  Mono<RedisPoll>  getPoll(String id){
@@ -60,7 +60,7 @@ public class PollRepo {
 
     public Mono<Integer> getPollAnswer(String id , Integer answerNumber){
 
-        return pollAnswerOps.opsForValue().get(POLL_ANSWER_PREFIX+ id + SEPARATOR_PREFIX + answerNumber).defaultIfEmpty(0);
+        return pollAnswerOps.opsForValue().get(POLL_ANSWER_PREFIX+ SEPARATOR_PREFIX + id + SEPARATOR_PREFIX + answerNumber).defaultIfEmpty(0);
     }
 
 

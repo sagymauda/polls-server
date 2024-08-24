@@ -1,34 +1,24 @@
 package com.pollServer.model;
 
+import com.pollServer.ApiPollTestUtils;
 import org.junit.jupiter.api.Test;
-import java.time.Instant;
-import java.time.temporal.ChronoUnit;
-import java.util.List;
-import static org.junit.Assert.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 
 class ApiPollTest {
 
+    private final ApiPollTestUtils apiPollTestUtils = new ApiPollTestUtils();
 
-   ApiPoll poll = new ApiPoll("id","is sagi a god",List.of(new OptionToAnswer("yes", 0 ),
-           new OptionToAnswer("no", 0 )),
-           Instant.now().minus(1, ChronoUnit.HOURS).toEpochMilli(),
-           Instant.now().minus(1, ChronoUnit.HOURS).toEpochMilli(),
-           Instant.now().plus(1L, ChronoUnit.HOURS).toEpochMilli()
-           );
+    private final ApiPoll poll = apiPollTestUtils.buildPolls().get(1);
+    private final ApiPoll notStartedPoll = apiPollTestUtils.buildPolls().get(2);
 
-    ApiPoll notStartedPoll = new ApiPoll("id2","is sagi a god", List.of(new OptionToAnswer("yes", 0 ),
-            new OptionToAnswer("no", 0 )) , Instant.now().minus(1,
-            ChronoUnit.HOURS).toEpochMilli(),
-            Instant.now().plus(5, ChronoUnit.DAYS).toEpochMilli(),
-            Instant.now().plus(3, ChronoUnit.DAYS).toEpochMilli());
 
     @Test
     void checkIfStarted() {
         boolean isStarted =   poll.checkIfStarted();
-        boolean isStarted2 =   notStartedPoll.checkIfStarted();
+        boolean isStarted2 =  notStartedPoll.checkIfStarted();
 
-        assertEquals("poll has started", true, isStarted);
-        assertEquals("poll has not started",false, isStarted2);
+        assertThat(  isStarted).isTrue();
+        assertThat(isStarted2).isFalse();
 
     }
 
@@ -38,8 +28,8 @@ class ApiPollTest {
         boolean isActive1 = poll.isActivePoll();
         boolean isActive2 =   notStartedPoll.isActivePoll();
 
-        assertEquals("poll is active",true, isActive1);
-        assertEquals("poll is not active",false, isActive2);
+        assertThat(  isActive1).isTrue();
+        assertThat(isActive2).isFalse();
 
     }
 }

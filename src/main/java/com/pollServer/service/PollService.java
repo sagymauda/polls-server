@@ -20,7 +20,7 @@ public class PollService {
     private PollRepo pollRepo;
 
     public Flux<ApiPoll> getAll() {
-        return Flux.fromIterable(pollsCache.getAllCachePolls()).filter(ApiPoll::checkIfStarted);
+        return pollsCache.getAllCachePolls().filter(ApiPoll::checkIfStarted);
     }
 
     public Mono<ApiPoll> save(ApiPoll poll) {

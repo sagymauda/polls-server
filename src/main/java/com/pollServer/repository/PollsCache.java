@@ -25,8 +25,8 @@ public class PollsCache implements CommandLineRunner {
        return Flux.fromIterable(polls.values());
     }
 
-    public ApiPoll get(String id){
-        return polls.get(id);
+    public Mono<ApiPoll> get(String id){
+        return Mono.just(polls.get(id));
     }
 
     private void cachePolls() {

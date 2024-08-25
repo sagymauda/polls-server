@@ -31,18 +31,18 @@ public class PollController {
         try {
             return ResponseEntity.status(HttpStatus.CREATED).body(pollService.getPollById(id));
         } catch (RuntimeException e) {
+            System.out.println("put some suger on me"+ e);
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
 
         }
     }
 
     @PostMapping("/{id}")
-    @ExceptionHandler(RuntimeException.class)
     public ResponseEntity<Mono<Boolean>> answerPoll(@PathVariable String id, @RequestParam Integer answerNumber) {
         try {
             return ResponseEntity.status(HttpStatus.CREATED).body(pollService.answerPoll(id, answerNumber));
         } catch (RuntimeException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Mono.just(false));
 
         }
 

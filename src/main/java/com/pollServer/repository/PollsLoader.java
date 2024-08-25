@@ -22,8 +22,7 @@ public class PollsLoader implements CommandLineRunner {
     @Autowired
     private PollRepo pollRepo;
 
-    @Override
-    public void run(String... args) throws Exception {
+    public void createDataLoader(){
         RedisPoll poll1 = new RedisPoll(null,"is sagy a god ", List.of("yes", "sure", "maybe"),  Instant.now().minus(1L, ChronoUnit.HOURS).toEpochMilli(),   Instant.now().minus(1L, ChronoUnit.HOURS).toEpochMilli(),   Instant.now().plus(1L, ChronoUnit.HOURS).toEpochMilli());
         RedisPoll poll2 = new RedisPoll(null,"is shahaf a skipper ", List.of("yes", "no"),   Instant.now().minus(1L, ChronoUnit.HOURS).toEpochMilli(), Instant.now().minus(1L, ChronoUnit.HOURS).toEpochMilli(),   Instant.now().plus(1L, ChronoUnit.HOURS).toEpochMilli());
         RedisPoll poll3 = new RedisPoll(null,"is gal adrek ", List.of("yes", "no", "sure", "maybe"),   Instant.now().minus(1L, ChronoUnit.HOURS).toEpochMilli(),  Instant.now().minus(1L, ChronoUnit.HOURS).toEpochMilli(),   Instant.now().plus(1L, ChronoUnit.HOURS).toEpochMilli());
@@ -67,5 +66,9 @@ public class PollsLoader implements CommandLineRunner {
                                         )
                                 )
                 ).subscribe();
+    }
+    @Override
+    public void run(String... args) throws Exception {
+        // createDataLoader();
     }
 }

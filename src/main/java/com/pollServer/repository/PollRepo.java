@@ -24,23 +24,22 @@ public class PollRepo {
     @Autowired
     private ReactiveRedisOperations<String, Integer> pollAnswerOps;
 
-    //big letters
-    private static final String POLL_PREFIX = "poll:";
+    private static final String POLL_PREFIX = "poll";
     private static final String IDS_PREFIX = "ids";
     private static final String POLL_ANSWER_PREFIX = "poll-answer";
     private static final String SEPARATOR_PREFIX = ":";
 
     public Mono<ApiPoll> save(String id , RedisPoll redisPoll){
-       return pollsOps.opsForValue().set(POLL_PREFIX + id, redisPoll)
+       return pollsOps.opsForValue().set(POLL_PREFIX + SEPARATOR_PREFIX + id, redisPoll)
                .then(idsOps.opsForSet().add(IDS_PREFIX, id)).then(getPoll(id).map(ApiPoll::from));
 
     } public Mono<Boolean> setPoll(String id , RedisPoll redisPoll){
-       return pollsOps.opsForValue().set(POLL_PREFIX + id, redisPoll);
+       return pollsOps.opsForValue().set(POLL_PREFIX + SEPARATOR_PREFIX+ id, redisPoll);
 
     }
 
     public  Mono<Boolean>  answerPoll(String id, Integer answerNumber){
-        return pollAnswerOps.opsForValue().increment(POLL_ANSWER_PREFIX + id + SEPARATOR_PREFIX + answerNumber).map(i -> true);
+        return pollAnswerOps.opsForValue().increment(POLL_ANSWER_PREFIX + SEPARATOR_PREFIX+ id + SEPARATOR_PREFIX + answerNumber).map(i -> true);
     }
 
     public  Mono<Boolean>  setAnswerPollToZero(String id, Integer answerNumber){
@@ -48,7 +47,7 @@ public class PollRepo {
     }
 
     public  Mono<RedisPoll>  getPoll(String id){
-        return pollsOps.opsForValue().get(POLL_PREFIX + id);
+        return pollsOps.opsForValue().get(POLL_PREFIX+ SEPARATOR_PREFIX + id);
     }
 
     public Flux<String> getIds(){
@@ -59,7 +58,6 @@ public class PollRepo {
     }
 
     public Mono<Integer> getPollAnswer(String id , Integer answerNumber){
-
         return pollAnswerOps.opsForValue().get(POLL_ANSWER_PREFIX+ SEPARATOR_PREFIX + id + SEPARATOR_PREFIX + answerNumber).defaultIfEmpty(0);
     }
 

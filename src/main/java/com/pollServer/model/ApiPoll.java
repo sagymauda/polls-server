@@ -3,7 +3,6 @@ package com.pollServer.model;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.ToString;
 import java.time.Instant;
 import java.util.List;
 import java.util.stream.IntStream;
@@ -13,7 +12,6 @@ import static java.util.stream.Collectors.toList;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-@ToString
 public class ApiPoll {
 
     private String id;

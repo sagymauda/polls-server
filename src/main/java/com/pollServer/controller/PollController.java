@@ -3,6 +3,8 @@ package com.pollServer.controller;
 import com.pollServer.model.ApiPoll;
 import com.pollServer.service.PollService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -15,24 +17,34 @@ public class PollController {
     private PollService pollService;
 
     @GetMapping
-    public Flux<ApiPoll> all() {
-        return pollService.getAll();
+    public ResponseEntity<Flux<ApiPoll>> all() {
+        return ResponseEntity.ok(pollService.getAll());
     }
 
     @PostMapping
-    public Mono<ApiPoll> save(@RequestBody ApiPoll poll) {
-        return pollService.save(poll);
+    public ResponseEntity<Mono<ApiPoll>> save(@RequestBody ApiPoll poll) {
+        return ResponseEntity.ok(pollService.save(poll));
     }
 
     @GetMapping("/{id}")
-    public Mono<ApiPoll> getPollById(@PathVariable String id) {
-        return pollService.getPollById(id);
+    public ResponseEntity<Mono<ApiPoll>> getPollById(@PathVariable String id) {
+        try {
+            return ResponseEntity.status(HttpStatus.CREATED).body(pollService.getPollById(id));
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
+
+        }
     }
 
     @PostMapping("/{id}")
-    public Mono<Boolean> answerPoll(@PathVariable String id,
-                                    @RequestParam Integer answerNumber) {
-        return pollService.answerPoll(id, answerNumber);
-    }
+    @ExceptionHandler(RuntimeException.class)
+    public ResponseEntity<Mono<Boolean>> answerPoll(@PathVariable String id, @RequestParam Integer answerNumber) {
+        try {
+            return ResponseEntity.status(HttpStatus.CREATED).body(pollService.answerPoll(id, answerNumber));
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
 
+        }
+
+    }
 }

@@ -21,16 +21,16 @@ public class PollsCache implements CommandLineRunner {
 
     private  HashMap<String, ApiPoll> polls = new HashMap<>();
 
-    public Flux<ApiPoll> getAllCachePolls(){
-       return Flux.fromIterable(polls.values().stream().toList());
+    public Flux<ApiPoll> getAll(){
+       return Flux.fromIterable(polls.values());
     }
 
-    public ApiPoll getCachePoll(String id){
+    public ApiPoll get(String id){
         return polls.get(id);
     }
 
     private void cachePolls() {
-        Flux.interval(Duration.ofMillis(2000),Duration.ofMillis(1000))
+        Flux.interval(Duration.ofMillis(1000))
                 .flatMap(tick -> {
                     return pollRepo.getIds()
                             .flatMap(id -> pollRepo.getPoll(id)

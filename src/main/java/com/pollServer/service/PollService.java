@@ -20,7 +20,7 @@ public class PollService {
     private PollRepo pollRepo;
 
     public Flux<ApiPoll> getAll() {
-        return pollsCache.getAllCachePolls().filter(ApiPoll::checkIfStarted);
+        return pollsCache.getAll().filter(ApiPoll::checkIfStarted);
     }
 
     public Mono<ApiPoll> save(ApiPoll poll) {
@@ -31,7 +31,7 @@ public class PollService {
     }
 
     public Mono<Boolean> answerPoll(String id, Integer answerNumber) {
-        ApiPoll apiPoll = pollsCache.getCachePoll(id);
+        ApiPoll apiPoll = pollsCache.get(id);
         if(apiPoll.getAnswers().size()<answerNumber || answerNumber<0){
             return Mono.just(false);
         }
@@ -39,7 +39,7 @@ public class PollService {
     }
 
     public Mono<ApiPoll> getPollById(String id) {
-        ApiPoll apiPoll = pollsCache.getCachePoll(id);
+        ApiPoll apiPoll = pollsCache.get(id);
         return ((apiPoll != null&& apiPoll.checkIfStarted()) ? Mono.just(apiPoll) : Mono.empty());
 
     }

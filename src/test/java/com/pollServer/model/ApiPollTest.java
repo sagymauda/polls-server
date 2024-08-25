@@ -6,10 +6,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class ApiPollTest {
 
-    private final ApiPollTestUtils apiPollTestUtils = new ApiPollTestUtils();
+    ApiPollTestUtils utils = ApiPollTestUtils.getInstance();
 
-    private final ApiPoll poll = apiPollTestUtils.buildPolls().get(1);
-    private final ApiPoll notStartedPoll = apiPollTestUtils.buildPolls().get(2);
+    private final ApiPoll poll = utils.buildPolls().get(1);
+    private final ApiPoll notStartedPoll = utils.buildPolls().get(2);
 
 
     @Test

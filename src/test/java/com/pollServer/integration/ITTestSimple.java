@@ -2,82 +2,78 @@ package com.pollServer.integration;
 
 import com.pollServer.ApiPollTestUtils;
 import com.pollServer.model.ApiPoll;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
+
+import lombok.SneakyThrows;
+import org.assertj.core.api.AbstractStringAssert;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.redis.connection.ReactiveRedisConnectionFactory;
 import org.springframework.web.client.RestTemplate;
+
+import java.util.Arrays;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 @Tag("integration-test")
 public class ITTestSimple {
 
     private final RestTemplate restTemplate = new RestTemplate();
-
-    private final ApiPollTestUtils apiPollTestUtils  =  new ApiPollTestUtils();
-
-    ObjectMapper mapper = new ObjectMapper();
+    private ApiPollTestUtils utils = ApiPollTestUtils.getInstance();
 
     @Test
-    public void getAll() throws JsonProcessingException, InterruptedException {
-        String body = restTemplate.getForEntity("http://localhost:8080/poll", String.class).getBody();
-        assertThat(
-                body.contains("is gal adrek ") &&
-                        body.contains("is sagy a god ") &&
-                        body.contains("is shahaf a skipper ")).isTrue();
-        assertThat(
-                body.contains("are you gonna failed") &&
-                        body.contains("are you failing 2")).isTrue();
+    @SneakyThrows
+    public void getAll() {
 
-
-        List<ApiPoll> apiPolls = apiPollTestUtils.buildPolls();
+        List<ApiPoll> apiPolls = utils.buildPolls();
         //save
-        String apiPoll = restTemplate.postForEntity("http://localhost:8080/poll", apiPolls.getFirst(), String.class).getBody();
-        String failingOne = restTemplate.postForEntity("http://localhost:8080/poll", apiPolls.getLast(), String.class).getBody();
+        ApiPoll gooPoll1 = restTemplate.postForEntity("http://localhost:8080/poll", apiPolls.get(0), ApiPoll.class).getBody();
+        ApiPoll goodPoll2 = restTemplate.postForEntity("http://localhost:8080/poll", apiPolls.get(1), ApiPoll.class).getBody();
+        ApiPoll notCreatedYetPoll = restTemplate.postForEntity("http://localhost:8080/poll", apiPolls.get(2), ApiPoll.class).getBody();
+        ApiPoll notActivePoll = restTemplate.postForEntity("http://localhost:8080/poll", apiPolls.get(3), ApiPoll.class).getBody();
 
-        JsonNode rootNodeFailPoll = mapper.readTree(failingOne);
-        JsonNode failPollId = rootNodeFailPoll.path("id");
+        assertThat(gooPoll1.getQuestion()).isEqualTo("good poll");
+        assertThat(goodPoll2.getQuestion()).isEqualTo("good poll2");
+        assertThat(notCreatedYetPoll.getQuestion()).isEqualTo("not created yet poll");
+        assertThat(notActivePoll.getQuestion()).isEqualTo("not active poll");
 
-        assertThat(failingOne.contains("fail poll")).isTrue();
-        assertThat(apiPoll.contains("yes")).isTrue();
-        assertThat(apiPoll.contains("no")).isTrue();
-        assertThat(apiPoll.contains("maybe")).isTrue();
+        await().atMost(4, TimeUnit.SECONDS);
+        ApiPoll[] lisOfApiPolls = restTemplate.getForEntity("http://localhost:8080/poll", ApiPoll[].class).getBody();
 
-        JsonNode rootNode = mapper.readTree(apiPoll);
-        JsonNode id = rootNode.path("id");
+        //make sure that get all don't return me the bad polls who didn't start yet
+        List<ApiPoll> pollsList = Arrays.stream(lisOfApiPolls).toList();
+        assertThat(pollsList.size()).isEqualTo(2);
 
-        assertThat(apiPoll.contains("good poll")).isTrue();
-        assertThat(apiPoll.contains("yes")).isTrue();
-        assertThat(apiPoll.contains("no")).isTrue();
-        assertThat(apiPoll.contains("maybe")).isTrue();
 
         //getById
-        Thread.sleep(1000);
-        String failPoll = restTemplate.getForEntity("http://localhost:8080/poll/" + failPollId.asText(), String.class).getBody();
-        String successPoll = restTemplate.getForEntity("http://localhost:8080/poll/" + id.asText(), String.class).getBody();
+        ApiPoll successPoll = restTemplate.getForEntity("http://localhost:8080/poll/" + pollsList.get(0).getId(), ApiPoll.class).getBody();
+        ApiPoll failPoll = restTemplate.getForEntity("http://localhost:8080/poll/" + notActivePoll.getId(), ApiPoll.class).getBody();
 
-        String noSuchPoll = restTemplate.getForEntity("http://localhost:8080/poll/" + "notExistId", String.class).getBody();
+        ApiPoll noSuchPoll = restTemplate.getForEntity("http://localhost:8080/poll/" + "notExistId", ApiPoll.class).getBody();
 
         //failing because didn't start yet
         assertThat(failPoll).isNull();
-
-        //failing because not exist
+        //is null because there is no such id
         assertThat(noSuchPoll).isNull();
-
-
-        assertThat (successPoll.contains("good poll")).isTrue();
-        assertThat(successPoll.contains(id.textValue())).isTrue();
+        //failing because not exist
+        assertThat(successPoll).isNotNull();
 
 
         //answer poll
-        String answer = restTemplate.postForEntity("http://localhost:8080/poll/" + id.asText() + "?answerNumber=2", null, String.class).getBody();
-        assertThat(answer.contains("true")).isTrue();
+        Boolean answer = restTemplate.postForEntity("http://localhost:8080/poll/" + successPoll.getId() + "?answerNumber=2", null, Boolean.class).getBody();
+        assertThat(answer).isTrue();
+        assertThat(successPoll.getAnswers().get(1)).isEqualTo(1);
 
-        String falseAnswer = restTemplate.postForEntity("http://localhost:8080/poll/" + id.asText() + "?answerNumber=4", null, String.class).getBody();
-        assertThat(falseAnswer.contains("false")).isTrue();
+        Boolean falseAnswer = restTemplate.postForEntity("http://localhost:8080/poll/" + successPoll.getId() + "?answerNumber=4", null, Boolean.class).getBody();
+        assertThat(falseAnswer).isFalse();
+
     }
+
+
 
 
 }

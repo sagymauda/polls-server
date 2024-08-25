@@ -74,37 +74,49 @@ Docker desktop
 
  ### RunCommands
  ```
- #get all surveys 
- http://localhost:8080/survey/Surveys
+ #get all polls(GET)
+ http://localhost:8080/poll
+(will show the user only the started polls meaning current time is after ActiveFrom)
 
- #create a survey
- http://localhost:8080/survey/create
+ #create a pol(POST)
+ http://localhost:8080/poll
 
  {
-        "id": "love",
-        "question": "do you love me ",
+        "question": "im on the edge of glory? ",
         "answers": [
-            "yes",
-            "no",
-            "sure",
-            "maybe"
-            ],
-        "peopleAnswers": {
-            "1": 0,
-            "2": 0,
-            "3": 0,
-            "4": 0
-        }
+            {
+                "answer": "yes",
+                "counter": 0
+            },
+            {
+                "answer": "no",
+                "counter": 0
+            },
+            {
+                "answer": "sure",
+                "counter": 0
+            },
+            {
+                "answer": "maybe",
+                "counter": 0
+            }
+        ],
+        "createdAt": 1724500129232,
+         "activeFrom": 1724500129232,
+         "activeTill": 1724507329232
+        
     }
 
- #get survey by id
- http://localhost:8080/survey/get?id=id of the survey
+ #get poll by id(GET)
+id for example :f6c5efac-1088-4899-bd4e-a3c4d72615c9
+ http://localhost:8080/poll/f6c5efac-1088-4899-bd4e-a3c4d72615c9
+(will show the user only the active poll)
 
  #answer survey
- http://localhost:8080/survey/answer?id=id of the survey &answerNumber= answer number (1 ,2, 3, 4)
-
- #show survey results 
- http://localhost:8080/survey/show_survey_results?id=id of the survey
+id for example : 9a8cf106-bce4-4d9b-897c-928639402a21
+and then ?answerNumber= with answer number (0 , 1, 2 etc ...)
+http://localhost:8080/poll/9a8cf106-bce4-4d9b-897c-928639402a21?answerNumber=0
+(answerd poll needs to be active meaning current time is after ActiveFrom and before ActiveTill)
 
  ```
 <p align="right">(<a href="#readme-top">back to top</a>)</p>

@@ -32,7 +32,7 @@ public class PollService {
 
     public Mono<Boolean> answerPoll(String id, Integer answerNumber) {
         ApiPoll apiPoll = pollsCache.getCachePoll(id);
-        if(apiPoll.getAnswers().size()<answerNumber || answerNumber>0){
+        if(apiPoll.getAnswers().size()<answerNumber || answerNumber<0){
             return Mono.just(false);
         }
         return (apiPoll.isActivePoll() ? pollRepo.answerPoll(id, answerNumber) : Mono.just(false));

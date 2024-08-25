@@ -76,7 +76,7 @@ Docker desktop
  ```
  #get all polls(GET)
  http://localhost:8080/poll
-(will show the user only the active polls)
+(will show the user only the started polls meaning current time is after ActiveFrom)
 
  #create a pol(POST)
  http://localhost:8080/poll

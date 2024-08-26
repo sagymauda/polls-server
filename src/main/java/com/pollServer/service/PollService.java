@@ -32,11 +32,8 @@ public class PollService {
 
     //NEED TO CHECK IF IT WORKS
     public Mono<Boolean> answerPoll(String id, Integer answerNumber) {
-        Mono<ApiPoll> apiPoll = pollsCache.get(id);
-        return apiPoll.filter(poll -> poll.getAnswers().size() > answerNumber)
-                .doOnNext(p->System.out.println("the answer is : "+ answerNumber+"and the mf poll is "+p))
+        return  pollsCache.get(id).filter(poll -> poll.getAnswers().size() > answerNumber)
                 .filter(ApiPoll::isActivePoll)
-                .doOnNext(p->System.out.println("ben shel zona"+p))
                 .flatMap(p->pollRepo.answerPoll(id, answerNumber)).defaultIfEmpty(false);
 
     }
@@ -44,8 +41,7 @@ public class PollService {
 
     //NEED TO CHECK IF IT WORKS
     public Mono<ApiPoll> getPollById(String id) {
-        Mono<ApiPoll> apiPoll = pollsCache.get(id);
-        return apiPoll.filter(poll -> poll != null && poll.checkIfStarted());
+        return pollsCache.get(id).filter(poll -> poll != null && poll.checkIfStarted());
 
     }
 

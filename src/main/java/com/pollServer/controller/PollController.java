@@ -1,10 +1,15 @@
 package com.pollServer.controller;
 
 import com.pollServer.model.ApiPoll;
+import com.pollServer.repository.PollsCache;
 import com.pollServer.service.PollService;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Min;
+import org.hibernate.validator.constraints.UUID;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
+import org.springframework.data.redis.connection.ReactiveRedisConnectionFactory;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -16,35 +21,47 @@ public class PollController {
     @Autowired
     private PollService pollService;
 
+    @Autowired
+    private ReactiveRedisConnectionFactory factory;
+
+    @Autowired
+    private PollsCache pollsCache;
+
+    @PostMapping("/flush")
+    public void flushAll() {
+        factory.getReactiveConnection().serverCommands().flushAll()
+                .subscribe(i -> pollsCache.getPolls().clear());
+    }
+
     @GetMapping
     public ResponseEntity<Flux<ApiPoll>> all() {
         return ResponseEntity.ok(pollService.getAll());
     }
 
     @PostMapping
-    public ResponseEntity<Mono<ApiPoll>> save(@RequestBody ApiPoll poll) {
-        return ResponseEntity.ok(pollService.save(poll));
+    public Mono<ResponseEntity<ApiPoll>> save(@RequestBody @Validated ApiPoll poll) {
+        return pollService.save(poll)
+                .map(ResponseEntity::ok);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Mono<ApiPoll>> getPollById(@PathVariable String id) {
-        try {
-            return ResponseEntity.status(HttpStatus.CREATED).body(pollService.getPollById(id));
-        } catch (RuntimeException e) {
-            System.out.println("put some suger on me"+ e);
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
+    public Mono<ResponseEntity<ApiPoll>> getPollById(@PathVariable @UUID String id) {
+        return pollService.getPollById(id)
+                .map(ResponseEntity::ok)
+                .defaultIfEmpty(ResponseEntity.notFound().build())
+                .onErrorReturn(ResponseEntity.badRequest().build());
 
-        }
     }
 
     @PostMapping("/{id}")
-    public ResponseEntity<Mono<Boolean>> answerPoll(@PathVariable String id, @RequestParam Integer answerNumber) {
-        try {
-            return ResponseEntity.status(HttpStatus.CREATED).body(pollService.answerPoll(id, answerNumber));
-        } catch (RuntimeException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Mono.just(false));
-
-        }
+    public Mono<ResponseEntity<Boolean>> answerPoll(@PathVariable @UUID String id,
+                                                    @RequestParam @Min(0) Integer answerNumber) {
+        return pollService.answerPoll(id, answerNumber)
+                .map(ResponseEntity::ok);
+        ;
 
     }
+
+
 }
+

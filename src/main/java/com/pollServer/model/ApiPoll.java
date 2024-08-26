@@ -1,5 +1,8 @@
 package com.pollServer.model;
 
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Null;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -15,15 +18,16 @@ import static java.util.stream.Collectors.toList;
 public class ApiPoll {
 
     private String id;
-
+    @NotEmpty
     private String question;
 
+    //annotation on list that i got at least 2 answers
     private List<OptionToAnswer> answers;
-
+    @NotEmpty
     private Long createdAt;
-
+    @NotEmpty //need to validate that time is in the future
     private Long activeFrom;
-
+    @NotEmpty
     private Long activeTill;
 
 

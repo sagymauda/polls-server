@@ -33,19 +33,14 @@ public class PollService {
     //NEED TO CHECK IF IT WORKS
     public Mono<Boolean> answerPoll(String id, Integer answerNumber) {
         Mono<ApiPoll> apiPoll = pollsCache.get(id);
-//        return apiPoll.filter(poll -> poll.getAnswers().size() > answerNumber)
-//                .doOnNext(p->System.out.println("the answer is : "+ answerNumber+"and the mf poll is "+p))
-//                .filter(ApiPoll::isActivePoll)
-//                .switchIfEmpty(false)
-//                .doOnNext(p->System.out.println("ben shel zona"+p))
-//                .then(pollRepo.answerPoll(id, answerNumber)).defaultIfEmpty(false);
-return Mono.just(false);
+        return apiPoll.filter(poll -> poll.getAnswers().size() > answerNumber)
+                .doOnNext(p->System.out.println("the answer is : "+ answerNumber+"and the mf poll is "+p))
+                .filter(ApiPoll::isActivePoll)
+                .doOnNext(p->System.out.println("ben shel zona"+p))
+                .flatMap(p->pollRepo.answerPoll(id, answerNumber)).defaultIfEmpty(false);
+
     }
 
-    public static void main(String[] args) {
-        Flux.range(1,10).filter(n -> n%2==0)
-                .doOnNext(p->System.out.println("first print"+p)).subscribe(p->System.out.println("second print"+p));
-    }
 
     //NEED TO CHECK IF IT WORKS
     public Mono<ApiPoll> getPollById(String id) {

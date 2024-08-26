@@ -26,7 +26,7 @@ public final class ApiPollTestUtils {
     public static List<ApiPoll> buildPolls() {
         return List.of(
 
-                new ApiPoll("1", "good poll",
+                new ApiPoll(null, "good poll",
                         List.of(new OptionToAnswer("yes", 0),
                                 new OptionToAnswer("no", 0),
                                 new OptionToAnswer("maybe", 0)),
@@ -34,7 +34,7 @@ public final class ApiPollTestUtils {
                         Instant.now().minus(1L, ChronoUnit.HOURS).toEpochMilli(),
                         Instant.now().plus(1L, ChronoUnit.HOURS).toEpochMilli()),
 
-                new ApiPoll("2", "good poll2",
+                new ApiPoll(null, "good poll2",
                         List.of(new OptionToAnswer("yes", 0),
                                 new OptionToAnswer("no", 0),
                                 new OptionToAnswer("maybe", 0)),
@@ -42,7 +42,7 @@ public final class ApiPollTestUtils {
                         Instant.now().minus(1, ChronoUnit.HOURS).toEpochMilli(),
                         Instant.now().plus(1L, ChronoUnit.HOURS).toEpochMilli()),
 
-                new ApiPoll("3", "not created yet poll",
+                new ApiPoll(null, "not created yet poll",
                         List.of(new OptionToAnswer("yes", 0),
                                 new OptionToAnswer("no", 0),
                                 new OptionToAnswer("maybe", 0))
@@ -51,7 +51,7 @@ public final class ApiPollTestUtils {
                         Instant.now().plus(5, ChronoUnit.DAYS).toEpochMilli(),
                         Instant.now().plus(3, ChronoUnit.DAYS).toEpochMilli()),
 
-                new ApiPoll("4", "not active poll",
+                new ApiPoll(null, "not active poll",
                         List.of(new OptionToAnswer("yes", 0),
                                 new OptionToAnswer("no", 0),
                                 new OptionToAnswer("maybe", 0)),

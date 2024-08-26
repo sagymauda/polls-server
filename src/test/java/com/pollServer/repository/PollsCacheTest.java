@@ -3,11 +3,18 @@ package com.pollServer.repository;
 import com.pollServer.ApiPollTestUtils;
 import com.pollServer.model.ApiPoll;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.mock.mockito.MockBean;
+
 import java.util.HashMap;
 import static org.assertj.core.api.Assertions.assertThat;
 
 
 class PollsCacheTest {
+
+    @MockBean
+    private PollRepo pollRepo;
+
 
     ApiPollTestUtils utils = ApiPollTestUtils.getInstance();
     private final HashMap<String, ApiPoll> polls = new HashMap<>();

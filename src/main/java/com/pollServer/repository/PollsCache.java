@@ -22,7 +22,7 @@ public class PollsCache implements CommandLineRunner {
     private  HashMap<String, ApiPoll> polls = new HashMap<>();
 
     public Flux<ApiPoll> getAll(){
-       return Flux.fromIterable(polls.values());
+        return Flux.fromIterable(polls.values());
     }
 
     public Mono<ApiPoll> get(String id){

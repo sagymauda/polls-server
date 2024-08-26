@@ -58,7 +58,7 @@ public class PollController {
                                                     @RequestParam @Min(0) Integer answerNumber) {
         return pollService.answerPoll(id, answerNumber)
                 .map(ResponseEntity::ok);
-        ;
+
 
     }
 

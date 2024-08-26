@@ -29,9 +29,10 @@ public class PollRepo {
     private static final String POLL_ANSWER_PREFIX = "poll-answer";
     private static final String SEPARATOR_PREFIX = ":";
 
-    public Mono<ApiPoll> save(String id , RedisPoll redisPoll){
-       return pollsOps.opsForValue().set(POLL_PREFIX + SEPARATOR_PREFIX + id, redisPoll)
-               .then(idsOps.opsForSet().add(IDS_PREFIX, id)).then(getPoll(id).map(ApiPoll::from));
+    public Mono<RedisPoll> save(String id , RedisPoll redisPoll){
+    return pollsOps.opsForValue().set(POLL_PREFIX + SEPARATOR_PREFIX + id, redisPoll)
+               .then(idsOps.opsForSet().add(IDS_PREFIX, id))
+               .map(i->redisPoll);
 
     } public Mono<Boolean> setPoll(String id , RedisPoll redisPoll){
        return pollsOps.opsForValue().set(POLL_PREFIX + SEPARATOR_PREFIX+ id, redisPoll);

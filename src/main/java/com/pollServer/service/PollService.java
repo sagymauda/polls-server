@@ -27,7 +27,7 @@ public class PollService {
         String id = UUID.randomUUID().toString();
         poll.setId(id);
         RedisPoll redisPoll = poll.toRedisPoll();
-        return pollRepo.save(id, redisPoll);
+        return pollRepo.save(id, redisPoll).map(ApiPoll::from);
     }
 
     //NEED TO CHECK IF IT WORKS
@@ -41,7 +41,7 @@ public class PollService {
 
     //NEED TO CHECK IF IT WORKS
     public Mono<ApiPoll> getPollById(String id) {
-        return pollsCache.get(id).filter(poll -> poll != null && poll.checkIfStarted());
+        return pollsCache.get(id).filter(ApiPoll::checkIfStarted);
 
     }
 

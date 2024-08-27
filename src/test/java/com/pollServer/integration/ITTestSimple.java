@@ -5,20 +5,27 @@ import com.pollServer.model.ApiPoll;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.Assert.assertThrows;
 import lombok.SneakyThrows;
+import org.awaitility.Awaitility;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.RestTemplate;
+
+import java.time.Duration;
+import java.time.temporal.ChronoUnit;
 import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.TimeUnit;
 
 @Tag("integration-test")
 public class ITTestSimple {
 
     private final RestTemplate restTemplate = new RestTemplate();
+    private final TestRestTemplate testRestTemplate = new TestRestTemplate();
     //make it static
 
 
@@ -42,7 +49,8 @@ public class ITTestSimple {
         ApiPoll notCreatedYetPoll = restTemplate.postForEntity(URL, apiPolls.get(2), ApiPoll.class).getBody();
         ApiPoll notActivePoll = restTemplate.postForEntity(URL, apiPolls.get(3), ApiPoll.class).getBody();
 
-        Thread.sleep(2000);
+        Awaitility.await().atMost(Duration.of(3, ChronoUnit.SECONDS))
+                .until(() -> testRestTemplate.getForEntity(URL_FOR_GET_by_ID + goodPoll1.getId(), ApiPoll.class).getStatusCode().is2xxSuccessful());
         ApiPoll getgoodPoll1 = restTemplate.getForEntity(URL_FOR_GET_by_ID + goodPoll1.getId(), ApiPoll.class).getBody();
         ApiPoll getgoodPoll2 = restTemplate.getForEntity(URL_FOR_GET_by_ID + goodPoll2.getId(), ApiPoll.class).getBody();
 

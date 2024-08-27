@@ -51,7 +51,6 @@ class PollRepoTest {
 
     @Test
     void save() {
-
         Mockito.when(pollsOps.opsForValue()).thenReturn(valueOperations);
         Mockito.when(valueOperations.set(idCapture.capture(), rdeisPollCapture.capture()))
                 .thenReturn(Mono.just(true));

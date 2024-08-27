@@ -11,17 +11,7 @@ import java.util.List;
 
 public final class ApiPollTestUtils {
 
-    private static  ApiPollTestUtils apiPollTestUtilsInstance = null;
 
-    public static  ApiPollTestUtils getInstance()
-    {
-        if (apiPollTestUtilsInstance == null)
-            apiPollTestUtilsInstance = new ApiPollTestUtils();
-
-        return apiPollTestUtilsInstance;
-    }
-    private  ApiPollTestUtils() {
-    }
 
     public static List<ApiPoll> buildPolls() {
         return List.of(

@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
+
 import java.util.UUID;
 
 @Service
@@ -32,9 +33,9 @@ public class PollService {
 
     //NEED TO CHECK IF IT WORKS
     public Mono<Boolean> answerPoll(String id, Integer answerNumber) {
-        return  pollsCache.get(id).filter(poll -> poll.getAnswers().size() > answerNumber)
+        return pollsCache.get(id).filter(poll -> poll.getAnswers().size() > answerNumber)
                 .filter(ApiPoll::isActivePoll)
-                .flatMap(p->pollRepo.answerPoll(id, answerNumber)).defaultIfEmpty(false);
+                .flatMap(p -> pollRepo.answerPoll(id, answerNumber)).defaultIfEmpty(false);
 
     }
 
@@ -45,17 +46,4 @@ public class PollService {
 
     }
 
-//    public Mono<Boolean> answerPoll(String id, Integer answerNumber) {
-//        ApiPoll apiPoll = pollsCache.get(id);
-//        if(apiPoll.getAnswers().size()<answerNumber || answerNumber<0){
-//            return Mono.just(false);
-//        }
-//        return (apiPoll.isActivePoll() ? pollRepo.answerPoll(id, answerNumber) : Mono.just(false));
-//    }
-//
-//    public Mono<ApiPoll> getPollById(String id) {
-//        ApiPoll apiPoll = pollsCache.get(id);
-//        return ((apiPoll != null&& apiPoll.checkIfStarted()) ? Mono.just(apiPoll) : Mono.empty());
-//
-//    }
 }

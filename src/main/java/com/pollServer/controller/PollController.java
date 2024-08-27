@@ -3,7 +3,6 @@ package com.pollServer.controller;
 import com.pollServer.model.ApiPoll;
 import com.pollServer.repository.PollsCache;
 import com.pollServer.service.PollService;
-import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
 import org.hibernate.validator.constraints.UUID;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -49,7 +48,8 @@ public class PollController {
         return pollService.getPollById(id)
                 .map(ResponseEntity::ok)
                 .defaultIfEmpty(ResponseEntity.notFound().build())
-                .onErrorReturn(ResponseEntity.badRequest().build());
+                .onErrorReturn(ResponseEntity.badRequest().build())
+                .onErrorReturn(Exception.class,ResponseEntity.notFound().build());
 
     }
 

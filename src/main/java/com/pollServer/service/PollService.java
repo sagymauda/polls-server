@@ -28,7 +28,7 @@ public class PollService {
         String id = UUID.randomUUID().toString();
         poll.setId(id);
         RedisPoll redisPoll = poll.toRedisPoll();
-        return pollRepo.save(id, redisPoll).map(ApiPoll::from);
+        return pollRepo.save(id, redisPoll).map(p -> poll);
     }
 
     //NEED TO CHECK IF IT WORKS

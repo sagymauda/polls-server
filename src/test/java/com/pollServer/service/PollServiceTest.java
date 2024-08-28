@@ -57,26 +57,18 @@ class PollServiceTest {
         ArgumentCaptor<String> idCapture =  ArgumentCaptor.forClass(String.class);
         ArgumentCaptor<RedisPoll> redisPollCapture = ArgumentCaptor.forClass(RedisPoll.class);;
         Mockito.when(pollRepo.save(idCapture.capture(),redisPollCapture.capture())).thenReturn(Mono.just(utils.getFirst().toRedisPoll()));
+
         Mono<ApiPoll> savedPoll = pollService.save(utils.getFirst());
         ApiPoll apiPollExpected = ApiPoll.from(redisPollCapture.getValue());
-        System.out.println(idCapture.getValue());
-        System.out.println(apiPollExpected.getId());
-        String expectedId= idCapture.getValue();
-        System.out.println("the expected is :" + expectedId);
-        System.out.println("the api poll id  is :" + utils.getFirst().getId());
-        RedisPoll redisPoll1= redisPollCapture.getValue();
+
+        String expectedId = idCapture.getValue();
+        RedisPoll redisPoll = redisPollCapture.getValue();
         assertThat(expectedId).isEqualTo(utils.getFirst().getId());
-        assertThat(redisPoll1).isEqualTo(utils.getFirst().toRedisPoll());
-        //########################################################################
-        //#######   help me fix it please                             ###########
-        //###############    ^   ################################################
-        //###############    |   ##################################################
-        //###############    |    ##################################################
-//        StepVerifier.create()
-//                .expectNext(apiPollExpected)
-//                .verifyComplete();
+        assertThat(redisPoll).isEqualTo(utils.getFirst().toRedisPoll());
 
-
+        StepVerifier.create(savedPoll)
+                .expectNext(apiPollExpected)
+                .verifyComplete();
     }
 
     @Test

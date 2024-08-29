@@ -2,7 +2,7 @@ package com.pollServer;
 
 import com.pollServer.model.ApiPoll;
 import com.pollServer.model.OptionToAnswer;
-import org.springframework.stereotype.Component;
+import com.pollServer.model.RedisPoll;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -11,7 +11,27 @@ import java.util.List;
 
 public final class ApiPollTestUtils {
 
+    private ApiPollTestUtils(){};
 
+    public static List<RedisPoll> buildRedisPolls() {
+        return List.of(
+         new RedisPoll("1", "im on the edge of glory",
+                List.of("yes", "sure", "maybe"),
+                Instant.now().minus(1L, ChronoUnit.HOURS).toEpochMilli()
+                , Instant.now().minus(1L, ChronoUnit.HOURS).toEpochMilli()
+                , Instant.now().plus(1L, ChronoUnit.HOURS).toEpochMilli()),
+
+                new RedisPoll("2", "i close my eyes only for a moment and th moment gone",
+                        List.of("yes", "sure", "maybe"),
+                        Instant.now().minus(1L, ChronoUnit.HOURS).toEpochMilli()
+                        , Instant.now().minus(1L, ChronoUnit.HOURS).toEpochMilli()
+                        , Instant.now().plus(1L, ChronoUnit.HOURS).toEpochMilli()),
+                new RedisPoll("3", "put some suger on me in the name of love",
+                        List.of("yes", "sure", "maybe"),
+                        Instant.now().minus(1L, ChronoUnit.HOURS).toEpochMilli()
+                        , Instant.now().minus(1L, ChronoUnit.HOURS).toEpochMilli()
+                        , Instant.now().plus(1L, ChronoUnit.HOURS).toEpochMilli()));
+    }
 
     public static List<ApiPoll> buildPolls() {
         return List.of(

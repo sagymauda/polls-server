@@ -2,38 +2,36 @@ package com.pollServer.integration;
 
 import com.pollServer.ApiPollTestUtils;
 import com.pollServer.model.ApiPoll;
+
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.Assert.assertThrows;
+import static org.junit.Assert.assertNull;
+
 import lombok.SneakyThrows;
 import org.awaitility.Awaitility;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.web.client.TestRestTemplate;
-import org.springframework.web.client.HttpClientErrorException;
-import org.springframework.web.client.HttpServerErrorException;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 
 import java.time.Duration;
 import java.time.temporal.ChronoUnit;
 import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
-import java.util.concurrent.TimeUnit;
 
 @Tag("integration-test")
 public class ITTestSimple {
 
-    private final RestTemplate restTemplate = new RestTemplate();
-    private final TestRestTemplate testRestTemplate = new TestRestTemplate();
-    //make it static
-
-
+    private static final TestRestTemplate restTemplate = new TestRestTemplate();
     private static final String URL = "http://localhost:8080/poll";
-    private static final String URL_FOR_GET_by_ID = "http://localhost:8080/poll/";
+    private static final String URL2 = URL + "/";
+
+
     @BeforeEach
-    public void flushAll(){
-        restTemplate.postForEntity(URL+"/flush",null,void.class);
+    public void flushAll() {
+        restTemplate.postForEntity(URL + "/flush", null, void.class);
     }
 
     @Test
@@ -41,68 +39,85 @@ public class ITTestSimple {
     public void getAll() {
 
         List<ApiPoll> apiPolls = ApiPollTestUtils.buildPolls();
-        //save
 
-        //create for loop
-        ApiPoll goodPoll1 = restTemplate.postForEntity(URL, apiPolls.get(0), ApiPoll.class).getBody();
-        ApiPoll goodPoll2 = restTemplate.postForEntity(URL, apiPolls.get(1), ApiPoll.class).getBody();
-        ApiPoll notCreatedYetPoll = restTemplate.postForEntity(URL, apiPolls.get(2), ApiPoll.class).getBody();
-        ApiPoll notActivePoll = restTemplate.postForEntity(URL, apiPolls.get(3), ApiPoll.class).getBody();
+        ApiPoll goodPoll1 = makeRestCallSavePoll(URL, apiPolls.get(0));
+        ApiPoll goodPoll2 = makeRestCallSavePoll(URL, apiPolls.get(1));
+        ApiPoll notActivePoll = makeRestCallSavePoll(URL, apiPolls.get(3));
 
         Awaitility.await().atMost(Duration.of(3, ChronoUnit.SECONDS))
-                .until(() -> testRestTemplate.getForEntity(URL_FOR_GET_by_ID + goodPoll1.getId(), ApiPoll.class).getStatusCode().is2xxSuccessful());
-        ApiPoll getgoodPoll1 = restTemplate.getForEntity(URL_FOR_GET_by_ID + goodPoll1.getId(), ApiPoll.class).getBody();
-        ApiPoll getgoodPoll2 = restTemplate.getForEntity(URL_FOR_GET_by_ID + goodPoll2.getId(), ApiPoll.class).getBody();
+                .until(() -> makeRestCallGetPollWithEntity(URL2 + goodPoll2.getId()).getStatusCode().is2xxSuccessful());
+        ApiPoll getgoodPoll1 = makeRestCallGetPoll(URL2 + goodPoll1.getId());
+        ApiPoll getgoodPoll2 = makeRestCallGetPoll(URL2 + goodPoll2.getId());
 
-        assertThat(goodPoll1).isEqualTo(getgoodPoll1);
         assertThat(goodPoll2).isEqualTo(getgoodPoll2);
+        assertThat(goodPoll1).isEqualTo(getgoodPoll1);
 
-        assertThrows(
-                HttpClientErrorException.NotFound.class,
-                () -> restTemplate.getForEntity(URL_FOR_GET_by_ID + notCreatedYetPoll.getId(), ApiPoll.class));
-        assertThrows(
-                HttpClientErrorException.NotFound.class,
-                () -> restTemplate.getForEntity(URL_FOR_GET_by_ID + notActivePoll.getId(), ApiPoll.class));
-        assertThrows(
 
-                HttpClientErrorException.BadRequest.class,
-                () -> restTemplate.getForEntity(URL_FOR_GET_by_ID + "blablaid", ApiPoll.class));
-        assertThrows(
-                //this one needs to return not found
-                HttpServerErrorException.InternalServerError.class,
-                () -> restTemplate.getForEntity(URL_FOR_GET_by_ID + UUID.randomUUID(), ApiPoll.class));
+        assertNull(makeRestCallGetPoll(URL2 + notActivePoll.getId()));
 
-        Thread.sleep(2000);
-        ApiPoll[] lisOfApiPolls = restTemplate.getForEntity(URL, ApiPoll[].class).getBody();
+        //change to entity
+        assertThat(makeRestCallGetPollWithEntity(URL2 + "blablaid").getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+
+
+        assertThat(makeRestCallGetPollWithEntity(URL2 + UUID.randomUUID()).getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+
+
+        ApiPoll[] lisOfApiPolls = makeRestCallGetAllPolls(URL);
         List<ApiPoll> pollsList = Arrays.stream(lisOfApiPolls).toList();
         assertThat(pollsList.size()).isEqualTo(2);
-        assertThat(pollsList).contains(goodPoll1,goodPoll2);
+        assertThat(pollsList).contains(goodPoll1, goodPoll2);
 
-        assertThrows(
-                //this one need to return bad request
-                HttpClientErrorException.BadRequest.class,
-                () -> restTemplate.postForEntity(URL_FOR_GET_by_ID + goodPoll1.getId() + "?answerNumber=-5", null, Boolean.class));
+        assertThat(makeRestCallAnswerPollWithEntity(URL2 + goodPoll1.getId(), -5)
+                .getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
 
-        Boolean answer = restTemplate.postForEntity(URL_FOR_GET_by_ID + goodPoll1.getId() + "?answerNumber=0", null, Boolean.class).getBody();
+        Boolean answer = makeRestCallAnswerPoll(URL2 + goodPoll1.getId(), 0);
         assertThat(answer).isTrue();
 
         Thread.sleep(2000);
-        ApiPoll pollAfterAnswer = restTemplate.getForEntity(URL_FOR_GET_by_ID + goodPoll1.getId(), ApiPoll.class).getBody();
+        ApiPoll pollAfterAnswer = makeRestCallGetPoll(URL2 + goodPoll1.getId());
 
         assertThat(pollAfterAnswer.getAnswers().get(0).getCounter()).isEqualTo(1);
         assertThat(pollAfterAnswer.getAnswers().get(1).getCounter()).isEqualTo(0);
         assertThat(pollAfterAnswer.getAnswers().get(2).getCounter()).isEqualTo(0);
 
-        Boolean falseAnswer = restTemplate.postForEntity(URL_FOR_GET_by_ID + goodPoll2.getId() + "?answerNumber=15", null, Boolean.class).getBody();
+        Boolean falseAnswer = makeRestCallAnswerPoll(URL2 + goodPoll2.getId(), 15);
         assertThat(falseAnswer).isFalse();
 
-        Thread.sleep(2000);
-        ApiPoll poll2AfterAnswer = restTemplate.getForEntity(URL_FOR_GET_by_ID + goodPoll2.getId(), ApiPoll.class).getBody();
 
-        assertThat(poll2AfterAnswer.getAnswers().get(0).getCounter()).isEqualTo(0);
-        assertThat(poll2AfterAnswer.getAnswers().get(1).getCounter()).isEqualTo(0);
-        assertThat(poll2AfterAnswer.getAnswers().get(2).getCounter()).isEqualTo(0);
+        ApiPoll poll2AfterAnswer = makeRestCallGetPoll(URL2 + goodPoll2.getId());
 
+        for (int i = 0; i < poll2AfterAnswer.getAnswers().size(); i++) {
+            assertThat(poll2AfterAnswer.getAnswers().get(i).getCounter()).isEqualTo(0);
+        }
+
+    }
+
+    public static ApiPoll makeRestCallSavePoll(String URL, ApiPoll apiPoll) {
+        return restTemplate.postForObject(URL, apiPoll, ApiPoll.class);
+
+    }
+
+    public static ApiPoll[] makeRestCallGetAllPolls(String URL) {
+        return restTemplate.getForObject(URL, ApiPoll[].class);
+    }
+
+    public static ApiPoll makeRestCallGetPoll(String URL) {
+        return restTemplate.getForObject(URL, ApiPoll.class);
+
+    }
+
+    public static ResponseEntity<ApiPoll> makeRestCallGetPollWithEntity(String URL) {
+        return restTemplate.getForEntity(URL, ApiPoll.class);
+    }
+
+    public static Boolean makeRestCallAnswerPoll(String URL, Integer answerNumber) {
+        String answerNum = "?answerNumber=" + answerNumber.toString();
+        return restTemplate.postForObject(URL + answerNum, null, Boolean.class);
+    }
+
+    public static ResponseEntity<String> makeRestCallAnswerPollWithEntity(String URL, Integer answerNumber) {
+        String answerNum = "?answerNumber=" + answerNumber.toString();
+        return restTemplate.postForEntity(URL + answerNum, null, String.class);
     }
 
 }

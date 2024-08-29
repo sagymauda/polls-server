@@ -23,13 +23,10 @@ public class PollController {
     @Autowired
     private ReactiveRedisConnectionFactory factory;
 
-    @Autowired
-    private PollsCache pollsCache;
-
     @PostMapping("/flush")
     public void flushAll() {
         factory.getReactiveConnection().serverCommands().flushAll()
-                .subscribe(i -> pollsCache.getPolls().clear());
+                .subscribe(i -> PollsCache.polls.clear());
     }
 
     @GetMapping
@@ -48,8 +45,7 @@ public class PollController {
         return pollService.getPollById(id)
                 .map(ResponseEntity::ok)
                 .defaultIfEmpty(ResponseEntity.notFound().build())
-                .onErrorReturn(ResponseEntity.badRequest().build())
-                .onErrorReturn(Exception.class,ResponseEntity.notFound().build());
+                .onErrorReturn(ResponseEntity.badRequest().build());
 
     }
 

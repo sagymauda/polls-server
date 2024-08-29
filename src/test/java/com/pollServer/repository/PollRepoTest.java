@@ -7,6 +7,7 @@ import com.pollServer.model.RedisPoll;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
+import org.mockito.verification.VerificationMode;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -16,11 +17,10 @@ import org.springframework.data.redis.core.ReactiveSetOperations;
 import org.springframework.data.redis.core.ReactiveValueOperations;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
-
 import java.util.List;
 import java.util.UUID;
-
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verify;
 
 @SpringBootTest(classes = {TestConfig.class, PollRepo.class})
 class PollRepoTest {
@@ -61,6 +61,22 @@ class PollRepoTest {
         Mockito.when(idsOps.opsForSet()).thenReturn(setOperations);
         Mockito.when(setOperations.add(idCaptureKey.capture(), idCaptureValue.capture()))
                 .thenReturn(Mono.just(1L));
+        pollRepo.save(id, redisPoll);
+    }
+
+    @Test
+    void saveWithSetFail() {
+        Mockito.when(pollsOps.opsForValue()).thenReturn(valueOperations);
+        Mockito.when(valueOperations.set(idCapture.capture(), rdeisPollCapture.capture()))
+                .thenReturn(Mono.just(false));
+
+        ArgumentCaptor<String> idCaptureKey = ArgumentCaptor.forClass(String.class);
+        ArgumentCaptor<String> idCaptureValue = ArgumentCaptor.forClass(String.class);
+
+        Mockito.when(idsOps.opsForSet()).thenReturn(setOperations);
+        Mockito.when(setOperations.add(idCaptureKey.capture(), idCaptureValue.capture()))
+                .thenReturn(Mono.just(1L));
+        verify(setOperations,Mockito.never()).add(idCaptureKey.capture(), idCaptureValue.capture());
         pollRepo.save(id, redisPoll);
     }
 

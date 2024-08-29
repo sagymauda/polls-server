@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
+import java.time.Instant;
 import java.util.UUID;
 
 @Service
@@ -26,6 +27,7 @@ public class PollService {
 
     public Mono<ApiPoll> save(ApiPoll poll) {
         String id = UUID.randomUUID().toString();
+        poll.setCreatedAt(Instant.now().toEpochMilli());
         poll.setId(id);
         RedisPoll redisPoll = poll.toRedisPoll();
         return pollRepo.save(id, redisPoll).map(p -> poll);

@@ -2,10 +2,7 @@ package com.pollServer.model;
 
 import com.pollServer.ApiPollTestUtils;
 import org.junit.jupiter.api.Test;
-import java.time.Instant;
-import java.time.temporal.ChronoUnit;
 import java.util.List;
-
 import static org.assertj.core.api.Assertions.assertThat;
 
 class ApiPollTest {
@@ -14,7 +11,7 @@ class ApiPollTest {
     private final ApiPoll startedPoll = apiPolls.get(1);
     private final ApiPoll notStartedPoll = apiPolls.get(2);
 
-    RedisPoll redisPollToApiPoll = new RedisPoll("1234-33333-44444", "is that your ocean eyes", List.of("yes", "sure", "maybe"), Instant.now().minus(1L, ChronoUnit.HOURS).toEpochMilli(), Instant.now().minus(1L, ChronoUnit.HOURS).toEpochMilli(), Instant.now().plus(1L, ChronoUnit.HOURS).toEpochMilli());
+    RedisPoll redisPollToApiPoll = ApiPollTestUtils.buildRedisPolls().get(0);
 
     List<Integer> answers = List.of(1, 1, 1);
 
@@ -31,7 +28,6 @@ class ApiPollTest {
 
     @Test
     void isActivePoll() {
-
         var isActive1 = startedPoll.isActivePoll();
         var isActive2 = notStartedPoll.isActivePoll();
 
@@ -42,9 +38,7 @@ class ApiPollTest {
 
     @Test
     void from() {
-
         var from = ApiPoll.from(redisPollToApiPoll);
-
         assertThat(from.getId()).isEqualTo(redisPollToApiPoll.getId());
         assertThat(from.getQuestion()).isEqualTo(redisPollToApiPoll.getQuestion());
         assertThat(from.getCreatedAt()).isEqualTo(redisPollToApiPoll.getCreatedAt());
@@ -53,11 +47,10 @@ class ApiPollTest {
         for (int i = 0; i < from.getAnswers().size(); i++) {
             assertThat(from.getAnswers().get(i).getAnswer()).isEqualTo(redisPollToApiPoll.getOptions().get(i));
         }
-
     }
 
     @Test
-    void testFrom() {
+    void testFromWithAnswers() {
         var from = ApiPoll.from(redisPollToApiPoll, answers);
         assertThat(from.getId()).isEqualTo(redisPollToApiPoll.getId());
         assertThat(from.getCreatedAt()).isEqualTo(redisPollToApiPoll.getCreatedAt());
@@ -66,7 +59,6 @@ class ApiPollTest {
         for (int i = 0; i < from.getAnswers().size(); i++) {
             assertThat(from.getAnswers().get(i).getCounter()).isEqualTo(answers.get(i));
         }
-
     }
 
     @Test

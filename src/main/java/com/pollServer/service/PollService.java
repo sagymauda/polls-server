@@ -22,7 +22,8 @@ public class PollService {
     private PollRepo pollRepo;
 
     public Flux<ApiPoll> getAll() {
-        return pollsCache.getAll().filter(ApiPoll::checkIfStarted);
+        return pollsCache.getAll()
+                .filter(ApiPoll::checkIfStarted);
     }
 
     public Mono<ApiPoll> save(ApiPoll poll) {
@@ -44,7 +45,7 @@ public class PollService {
 
     //NEED TO CHECK IF IT WORKS
     public Mono<ApiPoll> getPollById(String id) {
-        return pollsCache.get(id).filter(ApiPoll::checkIfStarted);
+        return pollsCache.get(id);
 
     }
 

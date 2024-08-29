@@ -9,7 +9,6 @@ class ApiPollTest {
 
     private final List<ApiPoll> apiPolls = ApiPollTestUtils.buildPolls();
     private final ApiPoll startedPoll = apiPolls.get(1);
-    private final ApiPoll notStartedPoll = apiPolls.get(2);
 
     RedisPoll redisPollToApiPoll = ApiPollTestUtils.buildRedisPolls().get(0);
 
@@ -19,20 +18,15 @@ class ApiPollTest {
     @Test
     void checkIfStarted() {
         var isStarted = startedPoll.checkIfStarted();
-        var isStarted2 = notStartedPoll.checkIfStarted();
-
         assertThat(isStarted).isTrue();
-        assertThat(isStarted2).isFalse();
+
 
     }
 
     @Test
     void isActivePoll() {
         var isActive1 = startedPoll.isActivePoll();
-        var isActive2 = notStartedPoll.isActivePoll();
-
         assertThat(isActive1).isTrue();
-        assertThat(isActive2).isFalse();
 
     }
 

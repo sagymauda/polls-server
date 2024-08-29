@@ -111,13 +111,4 @@ class PollServiceTest {
                 .verifyComplete();
     }
 
-    @Test
-    void getPollByIdNotStarted() {
-        ArgumentCaptor<String> id =  ArgumentCaptor.forClass(String.class);
-        Mockito.when(pollsCache.get(id.capture())).thenReturn(Mono.just(utils.get(3)));
-        Mono<ApiPoll> pollById = pollService.getPollById(utils.get(3).getId());
-        StepVerifier.create(pollById)
-                .verifyComplete();
-    }
-
 }

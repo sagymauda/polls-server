@@ -17,8 +17,12 @@ import org.springframework.data.redis.core.ReactiveSetOperations;
 import org.springframework.data.redis.core.ReactiveValueOperations;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
+import reactor.test.StepVerifier;
+
 import java.util.List;
 import java.util.UUID;
+
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 
@@ -74,10 +78,14 @@ class PollRepoTest {
         ArgumentCaptor<String> idCaptureValue = ArgumentCaptor.forClass(String.class);
 
         Mockito.when(idsOps.opsForSet()).thenReturn(setOperations);
-        Mockito.when(setOperations.add(idCaptureKey.capture(), idCaptureValue.capture()))
+        Mockito.when(setOperations.add(any(), any()))
                 .thenReturn(Mono.just(1L));
-        verify(setOperations,Mockito.never()).add(idCaptureKey.capture(), idCaptureValue.capture());
-        pollRepo.save(id, redisPoll);
+        Mono<RedisPoll> redisPollMono = pollRepo.save(id, redisPoll);
+        StepVerifier.create(redisPollMono)
+                .expectNext(redisPoll)
+                .verifyComplete();
+
+        verify(setOperations,Mockito.never()).add(any(), any());
     }
 
     @Test

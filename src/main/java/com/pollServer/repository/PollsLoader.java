@@ -3,6 +3,7 @@ package com.pollServer.repository;
 import com.pollServer.model.RedisPoll;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.context.annotation.Profile;
 import org.springframework.data.redis.connection.ReactiveRedisConnectionFactory;
 import org.springframework.stereotype.Component;
 import reactor.core.publisher.Flux;
@@ -14,6 +15,7 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Component
+@Profile("integration-test")
 public class PollsLoader implements CommandLineRunner {
 
     @Autowired

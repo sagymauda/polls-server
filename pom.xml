@@ -69,6 +69,11 @@
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <profiles>
+                        <profile>integration-test</profile>
+                    </profiles>
+                </configuration>
                 <executions>
                     <execution>
                         <id>pre-integration-test</id>

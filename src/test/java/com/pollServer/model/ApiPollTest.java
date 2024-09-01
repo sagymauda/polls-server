@@ -12,7 +12,6 @@ class ApiPollTest {
 
     RedisPoll redisPollToApiPoll = ApiPollTestUtils.buildRedisPolls().get(0);
 
-    List<Integer> answers = List.of(1, 1, 1);
 
     //add from check
     @Test
@@ -45,6 +44,7 @@ class ApiPollTest {
 
     @Test
     void testFromWithAnswers() {
+        List<Integer> answers = List.of(1, 1, 1);
         var from = ApiPoll.from(redisPollToApiPoll, answers);
         assertThat(from.getId()).isEqualTo(redisPollToApiPoll.getId());
         assertThat(from.getCreatedAt()).isEqualTo(redisPollToApiPoll.getCreatedAt());

@@ -27,14 +27,9 @@ public class PollService {
     }
 
     public Mono<ApiPoll> save(ApiPoll poll) {
-        String id = UUID.randomUUID().toString();
-        poll.setCreatedAt(Instant.now().toEpochMilli());
-        poll.setId(id);
-        RedisPoll redisPoll = poll.toRedisPoll();
-        return pollRepo.save(id, redisPoll).map(p -> poll);
+        return (poll.getId() == null) ? newPoll(poll) : editPoll(poll);
     }
 
-    //NEED TO CHECK IF IT WORKS
     public Mono<Boolean> answerPoll(String id, Integer answerNumber) {
         return pollsCache.get(id).filter(poll -> poll.getAnswers().size() > answerNumber)
                 .filter(ApiPoll::isActivePoll)
@@ -42,11 +37,21 @@ public class PollService {
 
     }
 
-
-    //NEED TO CHECK IF IT WORKS
     public Mono<ApiPoll> getPollById(String id) {
         return pollsCache.get(id);
 
     }
 
+    private Mono<ApiPoll> newPoll(ApiPoll poll) {
+        String id = UUID.randomUUID().toString();
+        poll.setCreatedAt(Instant.now().toEpochMilli());
+        poll.setId(id);
+        RedisPoll redisPoll = poll.toRedisPoll();
+        return pollRepo.save(id, redisPoll).map(p -> poll);
+    }
+
+    private Mono<ApiPoll> editPoll(ApiPoll poll) {
+        RedisPoll redisPoll = poll.toRedisPoll();
+        return pollRepo.save(poll.getId(), redisPoll).map(p -> poll);
+    }
 }

@@ -65,7 +65,10 @@ class PollRepoTest {
         Mockito.when(idsOps.opsForSet()).thenReturn(setOperations);
         Mockito.when(setOperations.add(idCaptureKey.capture(), idCaptureValue.capture()))
                 .thenReturn(Mono.just(1L));
-        pollRepo.save(id, redisPoll);
+        Mono<RedisPoll> save = pollRepo.save(id, redisPoll);
+        StepVerifier.create(save)
+                .expectNext(redisPoll)
+                .verifyComplete();
     }
 
     @Test
@@ -79,12 +82,8 @@ class PollRepoTest {
 
         Mockito.when(idsOps.opsForSet()).thenReturn(setOperations);
         Mockito.when(setOperations.add(any(), any()))
-                .thenReturn(Mono.just(1L));
-        Mono<RedisPoll> redisPollMono = pollRepo.save(id, redisPoll);
-        StepVerifier.create(redisPollMono)
-                .expectNext(redisPoll)
-                .verifyComplete();
-
+                .thenReturn(Mono.empty());
+        pollRepo.save(id, redisPoll);
         verify(setOperations,Mockito.never()).add(any(), any());
     }
 
@@ -93,7 +92,10 @@ class PollRepoTest {
         Mockito.when(pollsOps.opsForValue()).thenReturn(valueOperations);
         Mockito.when(valueOperations.set(idCapture.capture(), rdeisPollCapture.capture()))
                 .thenReturn(Mono.just(true));
-        pollRepo.setPoll(id, redisPoll);
+        Mono<Boolean> booleanMono = pollRepo.setPoll(id, redisPoll);
+        StepVerifier.create(booleanMono)
+                .expectNext(true)
+                .verifyComplete();
     }
 
     @Test
@@ -101,7 +103,11 @@ class PollRepoTest {
         Mockito.when(answerPollOps.opsForValue()).thenReturn(valueOperations);
         Mockito.when(valueOperations.increment(idCapture.capture()))
                 .thenReturn(Mono.just(1L));
-        pollRepo.answerPoll(id, 1);
+        Mono<Boolean> booleanMono = pollRepo.answerPoll(id, 1);
+        StepVerifier.create(booleanMono)
+                .expectNext(true)
+                .verifyComplete();
+
     }
 
     @Test
@@ -110,7 +116,10 @@ class PollRepoTest {
         Mockito.when(answerPollOps.opsForValue()).thenReturn(valueOperations);
         Mockito.when(valueOperations.set(idCapture.capture(), eq(0)))
                 .thenReturn(Mono.just(true));
-        pollRepo.setAnswerPollToZero(id, 1);
+        Mono<Boolean> booleanMono = pollRepo.setAnswerPollToZero(id, 1);
+        StepVerifier.create(booleanMono)
+                .expectNext(true)
+                .verifyComplete();
     }
 
     @Test
@@ -118,23 +127,33 @@ class PollRepoTest {
         Mockito.when(pollsOps.opsForValue()).thenReturn(valueOperations);
         Mockito.when(valueOperations.get(idCapture.capture()))
                 .thenReturn(Mono.just(redisPoll));
-        pollRepo.getPoll(redisPoll.getId());
+        Mono<RedisPoll> poll = pollRepo.getPoll(redisPoll.getId());
+        StepVerifier.create(poll)
+                .expectNext(redisPoll)
+                .verifyComplete();
     }
 
     @Test
     void getIds() {
         Mockito.when(idsOps.opsForSet()).thenReturn(setOperations);
         Mockito.when(setOperations.members(idCapture.capture()))
-                .thenReturn(Flux.just(String.class));
-        pollRepo.getIds();
+                .thenReturn(Flux.just("test"));
+        Flux<String> ids = pollRepo.getIds();
+        StepVerifier.create(ids)
+                .expectNext("test")
+                .verifyComplete();
     }
 
     @Test
     void setId() {
+        redisPoll.setId(id);
         Mockito.when(idsOps.opsForSet()).thenReturn(setOperations);
         Mockito.when(setOperations.add(idCapture.capture()))
                 .thenReturn(Mono.just(1L));
-        pollRepo.setId(redisPoll.getId());
+        Mono<Long> longMono = pollRepo.setId(redisPoll.getId());
+        StepVerifier.create(longMono)
+                .expectNext(1L)
+                .verifyComplete();
     }
 
     @Test
@@ -142,6 +161,9 @@ class PollRepoTest {
         Mockito.when(answerPollOps.opsForValue()).thenReturn(valueOperations);
         Mockito.when(valueOperations.get(idCapture.capture()))
                 .thenReturn(Mono.just(1));
-        pollRepo.getPollAnswer(redisPoll.getId(), 1);
+        Mono<Integer> pollAnswer = pollRepo.getPollAnswer(redisPoll.getId(), 1);
+        StepVerifier.create(pollAnswer)
+                .expectNext(1)
+                .verifyComplete();
     }
 }

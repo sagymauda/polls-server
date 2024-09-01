@@ -30,7 +30,9 @@ public class PollRepo {
 
     public Mono<RedisPoll> save(String id, RedisPoll redisPoll) {
         return pollsOps.opsForValue().set(POLL_PREFIX + SEPARATOR_PREFIX + id, redisPoll)
-                .then(idsOps.opsForSet().add(IDS_PREFIX, id))
+//                .filter(aBoolean -> aBoolean.equals(true))
+//                .doOnSuccess(p->setId(id))
+                .then(setId(id))
                 .map(i -> redisPoll);
 
     }

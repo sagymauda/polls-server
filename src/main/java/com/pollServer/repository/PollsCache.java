@@ -3,7 +3,6 @@ package com.pollServer.repository;
 import com.pollServer.model.ApiPoll;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
-import org.springframework.data.util.Pair;
 import org.springframework.stereotype.Component;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -35,9 +34,9 @@ public class PollsCache implements CommandLineRunner {
                                     .flatMapMany(poll -> Flux.range(0, poll.getOptions().size())
                                             .flatMap(idx -> pollRepo.getPollAnswer(id, idx))
                                             .collect(Collectors.toList())
-                                            .map(answers -> Pair.of(id, ApiPoll.from(poll, answers.stream().toList()))))
+                                            .map(answers ->  ApiPoll.from(poll, answers.stream().toList())))
                             );
-                }).subscribe(p -> polls.put(p.getFirst(), p.getSecond()));
+                }).subscribe(p -> polls.put(p.getId(), p));
     }
 
     @Override

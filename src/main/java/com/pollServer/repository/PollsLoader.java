@@ -59,8 +59,6 @@ public class PollsLoader implements CommandLineRunner {
                                                 //for each answer i need to print the pool
                                                 //and the number of answers for each option
                                                 .map(answers -> {
-                                                    System.out.println(poll);
-                                                    System.out.println(answers);
                                                     return Mono.empty();
                                                 })
                                         )

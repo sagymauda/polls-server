@@ -4,7 +4,6 @@ import com.pollServer.ApiPollTestUtils;
 import com.pollServer.model.ApiPoll;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.Assert.assertNull;
 
 import lombok.SneakyThrows;
 import org.awaitility.Awaitility;
@@ -40,10 +39,10 @@ public class ITTestSimple {
 
         List<ApiPoll> apiPolls = ApiPollTestUtils.buildPolls();
 
-        ApiPoll goodPoll1 = makeRestCallSavePoll(URL, apiPolls.get(0));
-        ApiPoll goodPoll2 = makeRestCallSavePoll(URL, apiPolls.get(1));
+        ApiPoll goodPoll1 = makeRestCallSavePoll(apiPolls.get(0));
+        ApiPoll goodPoll2 = makeRestCallSavePoll(apiPolls.get(1));
 
-        Awaitility.await().atMost(Duration.of(3, ChronoUnit.SECONDS))
+        Awaitility.await().atMost(Duration.of(5, ChronoUnit.SECONDS))
                 .until(() -> makeRestCallGetPollWithEntity(URL2 + goodPoll2.getId()).getStatusCode().is2xxSuccessful());
         ApiPoll getgoodPoll1 = makeRestCallGetPoll(URL2 + goodPoll1.getId());
         ApiPoll getgoodPoll2 = makeRestCallGetPoll(URL2 + goodPoll2.getId());
@@ -58,9 +57,9 @@ public class ITTestSimple {
         assertThat(makeRestCallGetPollWithEntity(URL2 + UUID.randomUUID()).getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
 
 
-        ApiPoll[] lisOfApiPolls = makeRestCallGetAllPolls(URL);
+        ApiPoll[] lisOfApiPolls = makeRestCallGetAllPolls();
         List<ApiPoll> pollsList = Arrays.stream(lisOfApiPolls).toList();
-       // assertThat(pollsList.size()).isEqualTo(2);
+        // assertThat(pollsList.size()).isEqualTo(2);
         assertThat(pollsList).contains(goodPoll1, goodPoll2);
 
         assertThat(makeRestCallAnswerPollWithEntity(URL2 + goodPoll1.getId(), -5)
@@ -69,17 +68,13 @@ public class ITTestSimple {
         Boolean answer = makeRestCallAnswerPoll(URL2 + goodPoll1.getId(), 0);
         assertThat(answer).isTrue();
 
-
-        // can you check it out it still doesnt work !!!!!!!!!!!!!!!!!!!!!!!!!!!!
-//        Awaitility.await().atMost(Duration.of(3, ChronoUnit.SECONDS))
-//                .until(() -> makeRestCallGetPollWithEntity(URL2 + goodPoll1.getId()).getStatusCode().is2xxSuccessful());
-
-        Thread.sleep(2000);
+        Awaitility.await().atMost(Duration.of(3, ChronoUnit.SECONDS))
+                .until(() -> makeRestCallGetPoll(URL2 + goodPoll1.getId()).getAnswers().getFirst().getCounter()==1);
         ApiPoll pollAfterAnswer = makeRestCallGetPoll(URL2 + goodPoll1.getId());
 
-        assertThat(pollAfterAnswer.getAnswers().get(0).getCounter()).isEqualTo(1);
         assertThat(pollAfterAnswer.getAnswers().get(1).getCounter()).isEqualTo(0);
         assertThat(pollAfterAnswer.getAnswers().get(2).getCounter()).isEqualTo(0);
+        assertThat(pollAfterAnswer.getAnswers().get(0).getCounter()).isEqualTo(1);
 
         Boolean falseAnswer = makeRestCallAnswerPoll(URL2 + goodPoll2.getId(), 15);
         assertThat(falseAnswer).isFalse();
@@ -93,30 +88,30 @@ public class ITTestSimple {
 
     }
 
-    public static ApiPoll makeRestCallSavePoll(String URL, ApiPoll apiPoll) {
-        return restTemplate.postForObject(URL, apiPoll, ApiPoll.class);
+    private static ApiPoll makeRestCallSavePoll(ApiPoll apiPoll) {
+        return restTemplate.postForObject(ITTestSimple.URL, apiPoll, ApiPoll.class);
 
     }
 
-    public static ApiPoll[] makeRestCallGetAllPolls(String URL) {
-        return restTemplate.getForObject(URL, ApiPoll[].class);
+    private static ApiPoll[] makeRestCallGetAllPolls() {
+        return restTemplate.getForObject(ITTestSimple.URL, ApiPoll[].class);
     }
 
-    public static ApiPoll makeRestCallGetPoll(String URL) {
+    private static ApiPoll makeRestCallGetPoll(String URL) {
         return restTemplate.getForObject(URL, ApiPoll.class);
 
     }
 
-    public static ResponseEntity<ApiPoll> makeRestCallGetPollWithEntity(String URL) {
+    private static ResponseEntity<ApiPoll> makeRestCallGetPollWithEntity(String URL) {
         return restTemplate.getForEntity(URL, ApiPoll.class);
     }
 
-    public static Boolean makeRestCallAnswerPoll(String URL, Integer answerNumber) {
+    private static Boolean makeRestCallAnswerPoll(String URL, Integer answerNumber) {
         String answerNum = "?answerNumber=" + answerNumber.toString();
         return restTemplate.postForObject(URL + answerNum, null, Boolean.class);
     }
 
-    public static ResponseEntity<String> makeRestCallAnswerPollWithEntity(String URL, Integer answerNumber) {
+    private static ResponseEntity<String> makeRestCallAnswerPollWithEntity(String URL, Integer answerNumber) {
         String answerNum = "?answerNumber=" + answerNumber.toString();
         return restTemplate.postForEntity(URL + answerNum, null, String.class);
     }

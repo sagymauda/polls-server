@@ -55,9 +55,7 @@ public class PollController {
         return pollService.answerPoll(id, answerNumber)
                 .map(ResponseEntity::ok);
 
-
     }
-
 
 }
 

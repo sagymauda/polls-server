@@ -24,12 +24,16 @@ public class PollController {
     private PollService pollService;
 
     @Autowired
+    private PollsCache pollsCache;
+
+
+    @Autowired
     private ReactiveRedisConnectionFactory factory;
 
     @PostMapping("/flush")
     public void flushAll() {
         factory.getReactiveConnection().serverCommands().flushAll()
-                .subscribe(i -> PollsCache.polls.clear());
+                .subscribe(i -> pollsCache.getPolls().clear());
     }
 
     @GetMapping

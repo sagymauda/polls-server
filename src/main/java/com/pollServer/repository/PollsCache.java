@@ -1,7 +1,9 @@
 package com.pollServer.repository;
 
 import com.pollServer.model.ApiPoll;
+import lombok.Data;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.InjectionMetadata;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 import reactor.core.publisher.Flux;
@@ -11,12 +13,13 @@ import java.util.HashMap;
 import java.util.stream.Collectors;
 
 @Component
+@Data
 public class PollsCache implements CommandLineRunner {
 
     @Autowired
     private PollRepo pollRepo;
 
-    public static HashMap<String, ApiPoll> polls = new HashMap<>();
+    private  HashMap<String, ApiPoll> polls = new HashMap<>();
 
     public Flux<ApiPoll> getAll() {
         return Flux.fromIterable(polls.values());

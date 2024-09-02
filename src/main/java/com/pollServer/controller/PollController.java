@@ -7,11 +7,14 @@ import jakarta.validation.constraints.Min;
 import org.hibernate.validator.constraints.UUID;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.connection.ReactiveRedisConnectionFactory;
+import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
+
+import java.util.concurrent.TimeUnit;
 
 @RestController
 @RequestMapping("/poll")
@@ -43,7 +46,13 @@ public class PollController {
     @GetMapping("/{id}")
     public Mono<ResponseEntity<ApiPoll>> getPollById(@PathVariable @UUID String id) {
         return pollService.getPollById(id)
-                .map(ResponseEntity::ok)
+                .flatMap(p->{
+                    if(p.isActivePoll()){
+                        return Mono.just(ResponseEntity.ok().cacheControl(CacheControl.noCache()).body(p));
+                    }else{
+                        return Mono.just(ResponseEntity.ok().cacheControl(CacheControl.maxAge( 31536000, TimeUnit.SECONDS)).body(p));
+                    }
+                })
                 .defaultIfEmpty(ResponseEntity.notFound().build())
                 .onErrorReturn(ResponseEntity.badRequest().build());
 

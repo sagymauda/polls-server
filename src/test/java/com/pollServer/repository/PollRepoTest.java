@@ -56,31 +56,18 @@ class PollRepoTest {
 
     @Test
     void save() {
-        ArgumentCaptor<String> idCapture = ArgumentCaptor.forClass(String.class);
-        ArgumentCaptor<RedisPoll> rdeisPollCapture = ArgumentCaptor.forClass(RedisPoll.class);
-
         Mockito.when(pollsOps.opsForValue()).thenReturn(valueOperations);
-        Mockito.when(valueOperations.set(idCapture.capture(), rdeisPollCapture.capture()))
+        Mockito.when(valueOperations.set(eq(PollRepo.POLL_PREFIX + PollRepo.SEPARATOR_PREFIX + id), eq(redisPoll)))
                 .thenReturn(Mono.just(true));
 
-        ArgumentCaptor<String> idCaptureKey = ArgumentCaptor.forClass(String.class);
-        ArgumentCaptor<String> idCaptureValue = ArgumentCaptor.forClass(String.class);
-
         Mockito.when(idsOps.opsForSet()).thenReturn(setOperations);
-        Mockito.when(setOperations.add(idCaptureKey.capture(), idCaptureValue.capture()))
+        Mockito.when(setOperations.add(eq(PollRepo.IDS_PREFIX), eq(id)))
                 .thenReturn(Mono.just(1L));
 
         Mono<RedisPoll> save = pollRepo.save(id, redisPoll);
         StepVerifier.create(save)
                 .expectNext(redisPoll)
                 .verifyComplete();
-
-        assertThat(idCapture.getValue()).isEqualTo(PollRepo.POLL_PREFIX + PollRepo.SEPARATOR_PREFIX + id);
-        assertThat(rdeisPollCapture.getValue()).isEqualTo(redisPoll);
-
-        assertThat(idCaptureKey.getValue()).isEqualTo(PollRepo.IDS_PREFIX);
-        assertThat(idCaptureValue.getValue()).isEqualTo(id);
-
     }
 
     @Test

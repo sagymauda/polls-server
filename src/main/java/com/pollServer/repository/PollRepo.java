@@ -31,22 +31,13 @@ public class PollRepo {
     public Mono<RedisPoll> save(String id, RedisPoll redisPoll) {
         return pollsOps.opsForValue().set(POLL_PREFIX + SEPARATOR_PREFIX + id, redisPoll)
                 .filter(aBoolean -> aBoolean.equals(true))
-                .flatMap(__ -> setId(id))
+                .flatMap(__ -> idsOps.opsForSet().add(IDS_PREFIX, id))
                 .map(__ -> redisPoll);
-
-    }
-
-    public Mono<Boolean> setPoll(String id, RedisPoll redisPoll) {
-        return pollsOps.opsForValue().set(POLL_PREFIX + SEPARATOR_PREFIX + id, redisPoll);
 
     }
 
     public Mono<Boolean> answerPoll(String id, Integer answerNumber) {
         return pollAnswerOps.opsForValue().increment(POLL_ANSWER_PREFIX + SEPARATOR_PREFIX + id + SEPARATOR_PREFIX + answerNumber).map(i -> true);
-    }
-
-    public Mono<Boolean> setAnswerPollToZero(String id, Integer answerNumber) {
-        return pollAnswerOps.opsForValue().set(POLL_ANSWER_PREFIX + SEPARATOR_PREFIX + id + SEPARATOR_PREFIX + answerNumber, 0);
     }
 
     public Mono<RedisPoll> getPoll(String id) {
@@ -55,10 +46,6 @@ public class PollRepo {
 
     public Flux<String> getIds() {
         return idsOps.opsForSet().members(IDS_PREFIX);
-    }
-
-    public Mono<Long> setId(String id) {
-        return idsOps.opsForSet().add(IDS_PREFIX, id);
     }
 
     public Mono<Integer> getPollAnswer(String id, Integer answerNumber) {

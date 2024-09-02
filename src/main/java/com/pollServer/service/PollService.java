@@ -46,8 +46,7 @@ public class PollService {
         String id = UUID.randomUUID().toString();
         poll.setCreatedAt(Instant.now().toEpochMilli());
         poll.setId(id);
-        RedisPoll redisPoll = poll.toRedisPoll();
-        return pollRepo.save(id, redisPoll).map(p -> poll);
+        return editPoll(poll);
     }
 
     private Mono<ApiPoll> editPoll(ApiPoll poll) {

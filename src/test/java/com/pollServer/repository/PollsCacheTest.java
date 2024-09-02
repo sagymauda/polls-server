@@ -4,7 +4,6 @@ import com.pollServer.ApiPollTestUtils;
 import com.pollServer.config.TestConfig;
 import com.pollServer.model.ApiPoll;
 import com.pollServer.model.RedisPoll;
-import lombok.SneakyThrows;
 import org.awaitility.Awaitility;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -17,9 +16,6 @@ import reactor.test.StepVerifier;
 import java.time.Duration;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
-import java.util.stream.IntStream;
-
-import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;

@@ -7,7 +7,6 @@ import com.pollServer.model.RedisPoll;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
-import org.mockito.verification.VerificationMode;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -25,6 +24,8 @@ import java.util.UUID;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
+import static org.assertj.core.api.Assertions.assertThat;
+
 
 @SpringBootTest(classes = {TestConfig.class, PollRepo.class})
 class PollRepoTest {
@@ -48,13 +49,15 @@ class PollRepoTest {
 
     private final String id = UUID.randomUUID().toString();
     private final RedisPoll redisPoll = apiPolls.getFirst().toRedisPoll();
-    private final ArgumentCaptor<String> idCapture = ArgumentCaptor.forClass(String.class);
-    private final ArgumentCaptor<RedisPoll> rdeisPollCapture = ArgumentCaptor.forClass(RedisPoll.class);
+
     private final ReactiveValueOperations valueOperations = Mockito.mock(ReactiveValueOperations.class);
     private final ReactiveSetOperations setOperations = Mockito.mock(ReactiveSetOperations.class);
 
     @Test
     void save() {
+        ArgumentCaptor<String> idCapture = ArgumentCaptor.forClass(String.class);
+        ArgumentCaptor<RedisPoll> rdeisPollCapture = ArgumentCaptor.forClass(RedisPoll.class);
+
         Mockito.when(pollsOps.opsForValue()).thenReturn(valueOperations);
         Mockito.when(valueOperations.set(idCapture.capture(), rdeisPollCapture.capture()))
                 .thenReturn(Mono.just(true));
@@ -65,14 +68,25 @@ class PollRepoTest {
         Mockito.when(idsOps.opsForSet()).thenReturn(setOperations);
         Mockito.when(setOperations.add(idCaptureKey.capture(), idCaptureValue.capture()))
                 .thenReturn(Mono.just(1L));
+
         Mono<RedisPoll> save = pollRepo.save(id, redisPoll);
         StepVerifier.create(save)
                 .expectNext(redisPoll)
                 .verifyComplete();
+
+        assertThat(idCapture.getValue()).isEqualTo(PollRepo.POLL_PREFIX + PollRepo.SEPARATOR_PREFIX + id);
+        assertThat(rdeisPollCapture.getValue()).isEqualTo(redisPoll);
+
+        assertThat(idCaptureKey.getValue()).isEqualTo(PollRepo.IDS_PREFIX);
+        assertThat(idCaptureValue.getValue()).isEqualTo(id);
+
     }
 
     @Test
     void saveWithSetFail() {
+        final ArgumentCaptor<String> idCapture = ArgumentCaptor.forClass(String.class);
+        final ArgumentCaptor<RedisPoll> rdeisPollCapture = ArgumentCaptor.forClass(RedisPoll.class);
+
         Mockito.when(pollsOps.opsForValue()).thenReturn(valueOperations);
         Mockito.when(valueOperations.set(idCapture.capture(), rdeisPollCapture.capture()))
                 .thenReturn(Mono.just(false));
@@ -89,6 +103,9 @@ class PollRepoTest {
 
     @Test
     void setPoll() {
+        final ArgumentCaptor<String> idCapture = ArgumentCaptor.forClass(String.class);
+        final ArgumentCaptor<RedisPoll> rdeisPollCapture = ArgumentCaptor.forClass(RedisPoll.class);
+
         Mockito.when(pollsOps.opsForValue()).thenReturn(valueOperations);
         Mockito.when(valueOperations.set(idCapture.capture(), rdeisPollCapture.capture()))
                 .thenReturn(Mono.just(true));
@@ -100,6 +117,9 @@ class PollRepoTest {
 
     @Test
     void answerPoll() {
+        final ArgumentCaptor<String> idCapture = ArgumentCaptor.forClass(String.class);
+        final ArgumentCaptor<RedisPoll> rdeisPollCapture = ArgumentCaptor.forClass(RedisPoll.class);
+
         Mockito.when(answerPollOps.opsForValue()).thenReturn(valueOperations);
         Mockito.when(valueOperations.increment(idCapture.capture()))
                 .thenReturn(Mono.just(1L));
@@ -112,6 +132,7 @@ class PollRepoTest {
 
     @Test
     void setAnswerPollToZero() {
+        final ArgumentCaptor<String> idCapture = ArgumentCaptor.forClass(String.class);
 
         Mockito.when(answerPollOps.opsForValue()).thenReturn(valueOperations);
         Mockito.when(valueOperations.set(idCapture.capture(), eq(0)))
@@ -124,6 +145,8 @@ class PollRepoTest {
 
     @Test
     void getPoll() {
+        final ArgumentCaptor<String> idCapture = ArgumentCaptor.forClass(String.class);
+
         Mockito.when(pollsOps.opsForValue()).thenReturn(valueOperations);
         Mockito.when(valueOperations.get(idCapture.capture()))
                 .thenReturn(Mono.just(redisPoll));
@@ -135,6 +158,8 @@ class PollRepoTest {
 
     @Test
     void getIds() {
+        final ArgumentCaptor<String> idCapture = ArgumentCaptor.forClass(String.class);
+
         Mockito.when(idsOps.opsForSet()).thenReturn(setOperations);
         Mockito.when(setOperations.members(idCapture.capture()))
                 .thenReturn(Flux.just("test"));
@@ -145,19 +170,9 @@ class PollRepoTest {
     }
 
     @Test
-    void setId() {
-        redisPoll.setId(id);
-        Mockito.when(idsOps.opsForSet()).thenReturn(setOperations);
-        Mockito.when(setOperations.add(idCapture.capture()))
-                .thenReturn(Mono.just(1L));
-        Mono<Long> longMono = pollRepo.setId(redisPoll.getId());
-        StepVerifier.create(longMono)
-                .expectNext(1L)
-                .verifyComplete();
-    }
-
-    @Test
     void getPollAnswer() {
+        final ArgumentCaptor<String> idCapture = ArgumentCaptor.forClass(String.class);
+
         Mockito.when(answerPollOps.opsForValue()).thenReturn(valueOperations);
         Mockito.when(valueOperations.get(idCapture.capture()))
                 .thenReturn(Mono.just(1));

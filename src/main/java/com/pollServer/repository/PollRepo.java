@@ -23,17 +23,16 @@ public class PollRepo {
     @Autowired
     private ReactiveRedisOperations<String, Integer> pollAnswerOps;
 
-    private static final String POLL_PREFIX = "poll";
-    private static final String IDS_PREFIX = "ids";
-    private static final String POLL_ANSWER_PREFIX = "poll-answer";
-    private static final String SEPARATOR_PREFIX = ":";
+    public static final String POLL_PREFIX = "poll";
+    public static final String IDS_PREFIX = "ids";
+    public static final String POLL_ANSWER_PREFIX = "poll-answer";
+    public static final String SEPARATOR_PREFIX = ":";
 
     public Mono<RedisPoll> save(String id, RedisPoll redisPoll) {
         return pollsOps.opsForValue().set(POLL_PREFIX + SEPARATOR_PREFIX + id, redisPoll)
-//                .filter(aBoolean -> aBoolean.equals(true))
-//                .doOnSuccess(p->setId(id))
-                .then(setId(id))
-                .map(i -> redisPoll);
+                .filter(aBoolean -> aBoolean.equals(true))
+                .flatMap(__ -> setId(id))
+                .map(__ -> redisPoll);
 
     }
 

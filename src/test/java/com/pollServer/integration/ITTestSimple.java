@@ -33,7 +33,7 @@ public class ITTestSimple {
 
     @BeforeEach
     public void flushAll() {
-        restTemplate.postForEntity(URL + "/flush", null, void.class);
+        restTemplate.postForEntity(URL + "/flush", null, Void.class);
     }
 
     @Test

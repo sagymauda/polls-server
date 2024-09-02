@@ -13,13 +13,18 @@ import java.util.HashMap;
 import java.util.stream.Collectors;
 
 @Component
-@Data
+
 public class PollsCache implements CommandLineRunner {
 
     @Autowired
     private PollRepo pollRepo;
 
     private  HashMap<String, ApiPoll> polls = new HashMap<>();
+
+    public Mono<String> clear(){
+         polls.clear();
+         return Mono.empty();
+    }
 
     public Flux<ApiPoll> getAll() {
         return Flux.fromIterable(polls.values());

@@ -31,9 +31,9 @@ public class PollController {
     private ReactiveRedisConnectionFactory factory;
 
     @PostMapping("/flush")
-    public void flushAll() {
-        factory.getReactiveConnection().serverCommands().flushAll()
-                .subscribe(i -> pollsCache.getPolls().clear());
+    public Mono<String> flushAll() {
+       return factory.getReactiveConnection().serverCommands().flushAll()
+                .map(i-> pollsCache.clear()).then(Mono.just("ok"));
     }
 
     @GetMapping

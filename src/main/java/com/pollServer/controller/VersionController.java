@@ -21,27 +21,12 @@ import java.io.*;
 @RequestMapping("/version")
 public class VersionController {
 
+    @SneakyThrows
     @GetMapping
     public Flux<String> versionInformation() {
-        return foo();
-    }
-
-//    private String readGitProperties() {
-//        try {
-//            InputStream inputStream = new ClassPathResource("git.properties").getInputStream();
-//            BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream));
-//            return reader.lines().collect(Collectors.joining("\n"));
-//        } catch (IOException e) {
-//            e.printStackTrace();
-//            return "Version information could not be retrieved";
-//        }
-//    }
-
-    @SneakyThrows
-    private Flux<String> foo()  {
         InputStream inputStream = new ClassPathResource("git.properties").getInputStream();
         BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream));
         return Flux.fromStream(new BufferedReader(reader).lines());
     }
-
+    
 }

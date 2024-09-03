@@ -8,6 +8,11 @@ on:
         description: 'version'
         required: false
         type: string
+      lock_image:
+        description: 'lock image'
+        default: false
+        type: boolean
+        required: false
 
 jobs:
   verify-and-build-image:
@@ -26,6 +31,8 @@ jobs:
           redis-version: 7
       - name: Build image
         run: mvn -B clean verify spring-boot:build-image --file pom.xml
+        with:
+          cache: docker
 
 #      - name: Configure Git user
 #        run: |

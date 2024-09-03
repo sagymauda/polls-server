@@ -31,9 +31,7 @@ jobs:
           redis-version: 7
       - name: Build image
         run: mvn -B clean verify spring-boot:build-image --file pom.xml
-        with:
-          cache: docker
-
+        
 #      - name: Configure Git user
 #        run: |
 #          git config user.email "actions@github.com"

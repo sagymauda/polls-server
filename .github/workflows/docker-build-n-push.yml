@@ -8,11 +8,6 @@ on:
         description: 'version'
         required: false
         type: string
-      lock_image:
-        description: 'lock image'
-        default: true
-        type: boolean
-        required: false
 
 jobs:
   verify-and-build-image:
@@ -62,9 +57,9 @@ jobs:
           username: ${{ secrets.REGISTRY_USERNAME }}
           password: ${{ secrets.REGISTRY_PASSWORD }}
       - run: |
-          docker tag polls-server:${{ env.RELEASE_VERSION }} ${{ secrets.REGISTRY_LOGIN_SERVER }}/polls-server:${{ env.RELEASE_VERSION }}
-          docker push ${{ secrets.REGISTRY_LOGIN_SERVER }}/polls-server:${{ env.RELEASE_VERSION }}
+          docker tag polls-server:${{ env.RELEASE_VERSION }} ${{ secrets.REGISTRY_LOGIN_SERVER }}/wiply/polls-server:${{ env.RELEASE_VERSION }}
+          docker push ${{ secrets.REGISTRY_LOGIN_SERVER }}/wiply/polls-server:${{ env.RELEASE_VERSION }}
 
-      - name: Lock image
-        if: github.event.inputs.lock_image == true
-        run: az acr repository update --name wiplydockerregistery --image polls-server:${{ env.RELEASE_VERSION }} --write-enabled false
+#      - name: Lock image
+#        if: github.event.inputs.lock_image == true
+#        run: az acr repository update --name wiplydockerregistery --image polls-server:${{ env.RELEASE_VERSION }} --write-enabled false

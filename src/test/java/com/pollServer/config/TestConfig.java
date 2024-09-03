@@ -1,4 +1,4 @@
-package com.Survey.config;
+package com.pollServer.config;
 
 
 import org.springframework.boot.test.mock.mockito.MockBean;

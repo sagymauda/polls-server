@@ -1,17 +1,19 @@
-package com.Survey.repository;
+package com.pollServer.repository;
 
-import com.Survey.model.ApiPoll;
+import com.pollServer.model.ApiPoll;
+import lombok.Data;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.InjectionMetadata;
 import org.springframework.boot.CommandLineRunner;
-import org.springframework.data.util.Pair;
 import org.springframework.stereotype.Component;
 import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
 import java.time.Duration;
 import java.util.HashMap;
-import java.util.List;
 import java.util.stream.Collectors;
 
 @Component
+
 public class PollsCache implements CommandLineRunner {
 
     @Autowired
@@ -19,12 +21,17 @@ public class PollsCache implements CommandLineRunner {
 
     private  HashMap<String, ApiPoll> polls = new HashMap<>();
 
-    public List<ApiPoll> getAllCachePolls(){
-       return polls.values().stream().toList();
+    public Mono<String> clear(){
+         polls.clear();
+         return Mono.empty();
     }
 
-    public ApiPoll getCachePoll(String id){
-        return polls.get(id);
+    public Flux<ApiPoll> getAll() {
+        return Flux.fromIterable(polls.values());
+    }
+
+    public Mono<ApiPoll> get(String id) {
+        return polls.get(id) == null ? Mono.empty() : Mono.just(polls.get(id));
     }
 
     private void cachePolls() {
@@ -33,15 +40,15 @@ public class PollsCache implements CommandLineRunner {
                     return pollRepo.getIds()
                             .flatMap(id -> pollRepo.getPoll(id)
                                     .flatMapMany(poll -> Flux.range(0, poll.getOptions().size())
-                                            .flatMap(idx ->pollRepo.getPollAnswer(id ,idx))
+                                            .flatMap(idx -> pollRepo.getPollAnswer(id, idx))
                                             .collect(Collectors.toList())
-                                            .map(answers -> Pair.of(id, ApiPoll.from(poll,answers.stream().toList()))))
+                                            .map(answers ->  ApiPoll.from(poll, answers.stream().toList())))
                             );
-                }).subscribe(p -> polls.put(p.getFirst(), p.getSecond()));
+                }).subscribe(p -> polls.put(p.getId(), p));
     }
 
     @Override
-    public void run(String... args) throws Exception {
+    public void run(String... args) {
         cachePolls();
     }
 }

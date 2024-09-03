@@ -1,4 +1,4 @@
-package com.Survey.model;
+package com.pollServer.model;
 
 import lombok.*;
 import java.util.List;

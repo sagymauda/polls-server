@@ -1,6 +1,6 @@
-package com.Survey.config;
+package com.pollServer.config;
 
-import com.Survey.model.RedisPoll;
+import com.pollServer.model.RedisPoll;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.redis.connection.ReactiveRedisConnectionFactory;

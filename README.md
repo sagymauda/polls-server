@@ -1,6 +1,6 @@
 <a id="readme-top"></a>
 
-<h3 align="center">Survey</h3>
+<h3 align="center">Poll</h3>
 
 <details>
   <ol>
@@ -24,7 +24,7 @@
 
 ### About The Project
 
-surveys system in order to create  a survey ,answer asurvey and get a survey aswell who answerd th survey
+polls system in order to create  a poll ,answer a poll and get a poll aswell who answerd th poll
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 ### Built With
@@ -50,7 +50,7 @@ Docker desktop
 
 1. Clone the repo
    ```sh
-   git clone https://github.com/sagymauda/Survey.git
+   git clone https://github.com/sagymauda/poll.git
    ```
 2. open cmd and navigate to the project locatin
 3. create an image in docker
@@ -112,7 +112,7 @@ id for example :f6c5efac-1088-4899-bd4e-a3c4d72615c9
  http://localhost:8080/poll/f6c5efac-1088-4899-bd4e-a3c4d72615c9
 (will show the user only the active poll)
 
- #answer survey
+ #answer poll
 id for example : 9a8cf106-bce4-4d9b-897c-928639402a21
 and then ?answerNumber= with answer number (0 , 1, 2 etc ...)
 http://localhost:8080/poll/9a8cf106-bce4-4d9b-897c-928639402a21?answerNumber=0

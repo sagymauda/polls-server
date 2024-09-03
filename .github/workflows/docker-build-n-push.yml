@@ -31,7 +31,7 @@ jobs:
           redis-version: 7
       - name: Build image
         run: mvn -B clean verify spring-boot:build-image --file pom.xml
-        
+
 #      - name: Configure Git user
 #        run: |
 #          git config user.email "actions@github.com"
@@ -66,4 +66,5 @@ jobs:
           docker push ${{ secrets.REGISTRY_LOGIN_SERVER }}/wiply/poll-server:${{ env.RELEASE_VERSION }}
 
       - name: Lock image
+        if: github.event.inputs.lock_image == true
         run: az acr repository update --name wiplydockerregistery --image polls-server:${{ env.RELEASE_VERSION }} --write-enabled false

@@ -60,6 +60,5 @@ jobs:
           docker tag polls-server:${{ env.RELEASE_VERSION }} ${{ secrets.REGISTRY_LOGIN_SERVER }}/wiply/polls-server:${{ env.RELEASE_VERSION }}
           docker push ${{ secrets.REGISTRY_LOGIN_SERVER }}/wiply/polls-server:${{ env.RELEASE_VERSION }}
 
-#      - name: Lock image
-#        if: github.event.inputs.lock_image == true
-#        run: az acr repository update --name wiplydockerregistery --image polls-server:${{ env.RELEASE_VERSION }} --write-enabled false
+      - name: Lock image
+        run: az acr repository update --name wiplydockerregistery --image polls-server:${{ env.RELEASE_VERSION }} --write-enabled false

@@ -16,6 +16,8 @@ import reactor.test.StepVerifier;
 import java.time.Duration;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.UUID;
+
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
@@ -56,10 +58,13 @@ class PollsCacheTest {
         for (int i = 0 ; i < polls.size() ; i++) {
             verifyGetPoll(i);
         }
+
+        StepVerifier.create(pollsCache.get(UUID.randomUUID().toString()))
+                .verifyComplete();
     }
 
 
-    public void verifyGetPoll(Integer indx) {
+    private void verifyGetPoll(Integer indx) {
         Mono<ApiPoll> cachePoll = pollsCache.get(polls.get(indx).getId());
         StepVerifier.create(cachePoll)
                 .expectNext(ApiPoll.from(polls.get(indx)))

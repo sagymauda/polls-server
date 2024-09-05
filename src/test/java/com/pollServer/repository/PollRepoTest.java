@@ -1,7 +1,6 @@
 package com.pollServer.repository;
 
 import com.pollServer.ApiPollTestUtils;
-import com.pollServer.config.TestConfig;
 import com.pollServer.model.RedisPoll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

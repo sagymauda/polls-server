@@ -1,13 +1,11 @@
 package com.pollServer.repository;
 
 import com.pollServer.ApiPollTestUtils;
-import com.pollServer.config.TestConfig;
 import com.pollServer.model.ApiPoll;
 import com.pollServer.model.RedisPoll;
 import org.awaitility.Awaitility;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.context.ContextConfiguration;

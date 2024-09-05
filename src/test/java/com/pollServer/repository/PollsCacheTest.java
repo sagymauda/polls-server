@@ -5,10 +5,13 @@ import com.pollServer.config.TestConfig;
 import com.pollServer.model.ApiPoll;
 import com.pollServer.model.RedisPoll;
 import org.awaitility.Awaitility;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.junit.jupiter.api.Test;
+import org.springframework.test.context.ContextConfiguration;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.test.StepVerifier;
@@ -22,7 +25,8 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 
-@SpringBootTest(classes = {TestConfig.class, PollsCache.class})
+@ExtendWith(SpringExtension.class)
+@ContextConfiguration(classes = PollsCache.class)
 class PollsCacheTest {
 
     @MockBean

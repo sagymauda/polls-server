@@ -10,16 +10,13 @@ class ApiPollTest {
     private final List<ApiPoll> apiPolls = ApiPollTestUtils.buildPolls();
     private final ApiPoll startedPoll = apiPolls.get(1);
 
-    RedisPoll redisPollToApiPoll = ApiPollTestUtils.buildRedisPolls().get(0);
+    private final RedisPoll redisPollToApiPoll = ApiPollTestUtils.buildRedisPolls().get(0);
 
 
-    //add from check
     @Test
     void checkIfStarted() {
         var isStarted = startedPoll.checkIfStarted();
         assertThat(isStarted).isTrue();
-
-
     }
 
     @Test

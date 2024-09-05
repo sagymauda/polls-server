@@ -7,16 +7,23 @@ import com.pollServer.model.RedisPoll;
 import com.pollServer.repository.PollRepo;
 import com.pollServer.repository.PollsCache;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.ContextConfiguration;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.test.StepVerifier;
 
 import java.util.List;
+import java.util.UUID;
+import java.util.function.BiPredicate;
+import java.util.function.Predicate;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -24,7 +31,8 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
 
-@SpringBootTest(classes = {TestConfig.class, PollService.class})
+@ExtendWith(SpringExtension.class)
+@ContextConfiguration(classes = PollService.class)
 class PollServiceTest {
 
     @Autowired
@@ -36,78 +44,106 @@ class PollServiceTest {
     @MockBean
     private PollRepo pollRepo;
 
-    private List<ApiPoll> utils = ApiPollTestUtils.buildPolls();
+    private final List<ApiPoll> apiPolls = ApiPollTestUtils.buildPolls();
 
     @Test
     void getAll() {
-        Mockito.when(pollsCache.getAll()).thenReturn(Flux.fromIterable(utils));
+        Mockito.when(pollsCache.getAll()).thenReturn(Flux.fromIterable(apiPolls));
         Flux<ApiPoll> polls = pollService.getAll();
         StepVerifier.create(polls)
-                //first example of how to check
-                .expectNext(utils.get(0))
-                .expectNext(utils.get(1))
+                .expectNext(apiPolls.get(0))
+                .expectNext(apiPolls.get(1))
                 .verifyComplete();
-
     }
 
     @Test
-    void save() {
-        ArgumentCaptor<String> idCapture =  ArgumentCaptor.forClass(String.class);
-        ArgumentCaptor<RedisPoll> redisPollCapture = ArgumentCaptor.forClass(RedisPoll.class);;
-        Mockito.when(pollRepo.save(idCapture.capture(),redisPollCapture.capture())).thenReturn(Mono.just(utils.getFirst().toRedisPoll()));
+    void saveNewPoll() {
+        var firstPoll = apiPolls.getFirst();
 
-        Mono<ApiPoll> savedPoll = pollService.save(utils.getFirst());
-        ApiPoll apiPollExpected = ApiPoll.from(redisPollCapture.getValue());
+        final ArgumentCaptor<String> idCapture =  ArgumentCaptor.forClass(String.class);
+        final ArgumentCaptor<RedisPoll> redisPollCapture = ArgumentCaptor.forClass(RedisPoll.class);
 
-        String expectedId = idCapture.getValue();
-        RedisPoll redisPoll = redisPollCapture.getValue();
-        assertThat(expectedId).isEqualTo(utils.getFirst().getId());
-        assertThat(redisPoll).isEqualTo(utils.getFirst().toRedisPoll());
+        Mockito.when(pollRepo.save(idCapture.capture(),redisPollCapture.capture())).thenReturn(Mono.just(firstPoll.toRedisPoll()));
 
+        Predicate<String> testId = p -> p.equals(idCapture.getValue());
+        Predicate<Long> testCreatedAt = p -> p.equals(redisPollCapture.getValue().getCreatedAt());
+        BiPredicate<String,Long> testIdAndCreatedAt = (id, createdAt) ->
+                testId.test(id) && testCreatedAt.test(createdAt);
+
+        assertThat(firstPoll.getId()).isNull();
+        Mono<ApiPoll> savedPoll = pollService.save(firstPoll);
         StepVerifier.create(savedPoll)
-                .expectNext(apiPollExpected)
+                .expectNextMatches(i -> testIdAndCreatedAt.test(i.getId(), i.getCreatedAt()))
+                .verifyComplete();
+    }
+
+    @Test
+    void saveExistingPoll() {
+        var id = UUID.randomUUID().toString();
+        var firstPoll = apiPolls.getFirst();
+        firstPoll.setId(id);
+
+        Mockito.when(pollRepo.save(eq(id),eq(firstPoll.toRedisPoll()))).thenReturn(Mono.just(firstPoll.toRedisPoll()));
+
+        Mono<ApiPoll> savedPoll = pollService.save(firstPoll);
+        StepVerifier.create(savedPoll)
+                .expectNext(firstPoll)
                 .verifyComplete();
     }
 
     @Test
     void answerPoll() {
-        ArgumentCaptor<String> id =  ArgumentCaptor.forClass(String.class);
-        Mockito.when(pollsCache.get(id.capture())).thenReturn(Mono.just(utils.getFirst()));
-        Mockito.when(pollRepo.answerPoll(id.capture(),eq(1))).thenReturn(Mono.just(true));
-        Mono<Boolean> booleanMono = pollService.answerPoll(utils.getFirst().getId(), 1);
+        var id = UUID.randomUUID().toString();
+        apiPolls.getFirst().setId(id);
+
+        Mockito.when(pollsCache.get(eq(id))).thenReturn(Mono.just(apiPolls.getFirst()));
+        Mockito.when(pollRepo.answerPoll(eq(id),eq(1))).thenReturn(Mono.just(true));
+
+        Mono<Boolean> booleanMono = pollService.answerPoll(apiPolls.getFirst().getId(), 1);
         StepVerifier.create(booleanMono)
                 .expectNext(true)
                 .verifyComplete();
     }
     @Test
     void answerPollWithNotActivePoll() {
-        ArgumentCaptor<String> id =  ArgumentCaptor.forClass(String.class);
-        Mockito.when(pollsCache.get(id.capture())).thenReturn(Mono.just(utils.get(2)));
-        Mono<Boolean> booleanMono = pollService.answerPoll(utils.get(2).getId(), 1);
+        var id = UUID.randomUUID().toString();
+        apiPolls.get(2).setId(id);
+
+        Mockito.when(pollsCache.get(eq(id))).thenReturn(Mono.just(apiPolls.get(2)));
+
+        Mono<Boolean> booleanMono = pollService.answerPoll(id, 1);
         StepVerifier.create(booleanMono)
                 .expectNext(false)
                 .verifyComplete();
+
         verify(pollRepo, never()).answerPoll(any(),any());
     }
 
     @Test
     void answerPollWithAnswerNumberOutOfRange() {
-        ArgumentCaptor<String> id =  ArgumentCaptor.forClass(String.class);
-        Mockito.when(pollsCache.get(id.capture())).thenReturn(Mono.just(utils.get(2)));
-        Mono<Boolean> booleanMono = pollService.answerPoll(utils.get(2).getId(), 5);
+        var id = UUID.randomUUID().toString();
+        apiPolls.get(2).setId(id);
+
+        Mockito.when(pollsCache.get(eq(id))).thenReturn(Mono.just(apiPolls.get(2)));
+
+        Mono<Boolean> booleanMono = pollService.answerPoll(id, 5);
         StepVerifier.create(booleanMono)
                 .expectNext(false)
                 .verifyComplete();
+
         verify(pollRepo, never()).answerPoll(any(),any());
     }
 
     @Test
     void getPollById() {
-        ArgumentCaptor<String> id =  ArgumentCaptor.forClass(String.class);
-        Mockito.when(pollsCache.get(id.capture())).thenReturn(Mono.just(utils.get(1)));
-        Mono<ApiPoll> pollById = pollService.getPollById(utils.get(1).getId());
+        var id = UUID.randomUUID().toString();
+        apiPolls.get(1).setId(id);
+
+        Mockito.when(pollsCache.get(eq(id))).thenReturn(Mono.just(apiPolls.get(1)));
+
+        Mono<ApiPoll> pollById = pollService.getPollById(id);
         StepVerifier.create(pollById)
-                .expectNext(utils.get(1))
+                .expectNext(apiPolls.get(1))
                 .verifyComplete();
     }
 

@@ -54,7 +54,7 @@ class ApiPollTest {
 
     @Test
     void toRedisPoll() {
-        var redisPoll = startedPoll.toRedisPoll();
+        var redisPoll = startedPoll.toRedisPoll("user");
         assertThat(redisPoll.getId()).isEqualTo(startedPoll.getId());
         assertThat(redisPoll.getQuestion()).isEqualTo(startedPoll.getQuestion());
         assertThat(redisPoll.getCreatedAt()).isEqualTo(startedPoll.getCreatedAt());

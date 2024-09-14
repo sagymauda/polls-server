@@ -1,6 +1,7 @@
 package com.pollServer.repository;
 
 import com.pollServer.model.ApiPoll;
+import com.pollServer.model.User;
 import lombok.Data;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.InjectionMetadata;
@@ -10,6 +11,7 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import java.time.Duration;
 import java.util.HashMap;
+import java.util.List;
 import java.util.stream.Collectors;
 
 @Component
@@ -49,6 +51,10 @@ public class PollsCache implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
+        pollRepo.saverUser("sagi@gmail.com",new User("sagi", "1234",true, List.of("ADMIN","USER"),true)).subscribe();
+        pollRepo.saverUser("shahaf@gmail.com",new User("shahaf", "1234",true, List.of("ADMIN"),true)).subscribe();
+        Mono<User> user = pollRepo.getUser("sagi@gmail.com");
+        System.out.println(user.block().getPassword());
         cachePolls();
     }
 }

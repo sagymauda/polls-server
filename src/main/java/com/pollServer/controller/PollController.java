@@ -1,6 +1,7 @@
 package com.pollServer.controller;
 
 import com.pollServer.model.ApiPoll;
+import com.pollServer.model.User;
 import com.pollServer.repository.PollsCache;
 import com.pollServer.service.PollService;
 import jakarta.validation.constraints.Min;
@@ -9,11 +10,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.connection.ReactiveRedisConnectionFactory;
 import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
+import java.security.Principal;
 import java.util.concurrent.TimeUnit;
 
 @RestController
@@ -42,8 +45,9 @@ public class PollController {
     }
 
     @PostMapping
-    public Mono<ResponseEntity<ApiPoll>> save(@RequestBody @Validated ApiPoll poll) {
-        return pollService.save(poll)
+    public Mono<ResponseEntity<ApiPoll>> save(@RequestBody @Validated ApiPoll poll , Principal principal) {
+        String name = principal.getName();
+        return pollService.save(poll,name)
                 .map(ResponseEntity::ok);
     }
 

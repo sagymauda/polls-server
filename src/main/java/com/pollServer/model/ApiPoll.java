@@ -45,9 +45,9 @@ public class ApiPoll {
         return new ApiPoll(poll.getId(), poll.getQuestion(),optionToAnswers, poll.getCreatedAt(), poll.getActiveFrom(), poll.getActiveTill());
     }
 
-    public RedisPoll toRedisPoll() {
+    public RedisPoll toRedisPoll(String userName) {
         List<String> options = this.getAnswers().stream().map(OptionToAnswer::getAnswer).toList();
-        return new RedisPoll(this.getId(), this.getQuestion(), options, this.getCreatedAt(), this.getActiveFrom(), this.getActiveTill());
+        return new RedisPoll(this.getId(), this.getQuestion(), options, this.getCreatedAt(), this.getActiveFrom(), this.getActiveTill() ,userName);
     }
 
     public boolean checkIfStarted() {

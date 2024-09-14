@@ -71,7 +71,7 @@ class PollServiceTest {
                 testId.test(id) && testCreatedAt.test(createdAt);
 
         assertThat(firstPoll.getId()).isNull();
-        Mono<ApiPoll> savedPoll = pollService.save(firstPoll);
+        Mono<ApiPoll> savedPoll = pollService.saveWithCreatedBy(firstPoll,"user");
         StepVerifier.create(savedPoll)
                 .expectNextMatches(i -> testIdAndCreatedAt.test(i.getId(), i.getCreatedAt()))
                 .verifyComplete();
@@ -85,7 +85,7 @@ class PollServiceTest {
 
         Mockito.when(pollRepo.save(eq(id),eq(firstPoll.toRedisPoll()))).thenReturn(Mono.just(firstPoll.toRedisPoll()));
 
-        Mono<ApiPoll> savedPoll = pollService.save(firstPoll);
+        Mono<ApiPoll> savedPoll = pollService.saveWithCreatedBy(firstPoll,"user");
         StepVerifier.create(savedPoll)
                 .expectNext(firstPoll)
                 .verifyComplete();

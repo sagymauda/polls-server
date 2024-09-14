@@ -49,12 +49,18 @@ public class PollController {
     @PostMapping
     public Mono<ResponseEntity<ApiPoll>> save(@RequestBody @Validated ApiPoll poll , Principal principal) {
         String name = principal.getName();
-        if(!Objects.equals(poll.getCreatedBy(), name)){
-            System.out.println("not good");
-            return Mono.empty();
-        }else{
-            return pollService.save(poll)
+        if(poll.getId()==null){
+            return pollService.saveWithCreatedBy(poll,name)
                     .map(ResponseEntity::ok);
+        }else{
+            return pollService.getPollById(poll.getId())
+                    .filter(p->p.getCreatedBy().equals(name))
+                    .flatMap(i->pollService.edit(poll))
+                    .map(ResponseEntity::ok)
+                    .defaultIfEmpty(ResponseEntity.notFound().build());
+
+
+
         }
     }
 

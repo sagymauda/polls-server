@@ -1,6 +1,7 @@
 package com.pollServer.repository;
 
 import com.pollServer.model.ApiPoll;
+import com.pollServer.model.CustomeUserDetails;
 import com.pollServer.model.User;
 import lombok.Data;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -51,8 +52,8 @@ public class PollsCache implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        pollRepo.saverUser("sagi@gmail.com",new User("sagi@gmail.com", "1234",true, List.of("ADMIN","USER"),true)).subscribe();
-        pollRepo.saverUser("shahaf@gmail.com",new User("shahaf@gmail.com", "1234",true, List.of("ADMIN"),true)).subscribe();
+        pollRepo.saverUser("sagi@gmail.com",new User("sagi@gmail.com", "1234", List.of("USER"))).subscribe();
+        pollRepo.saverUser("shahaf@gmail.com",new User("shahaf@gmail.com", "1234", List.of("ADMIN","USER"))).subscribe();
         Mono<User> user = pollRepo.getUser("sagi@gmail.com");
        System.out.println(user.subscribe(System.out::println));
         cachePolls();

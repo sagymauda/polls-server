@@ -26,8 +26,11 @@ public class PollService {
                 .filter(ApiPoll::checkIfStarted);
     }
 
-    public Mono<ApiPoll> save(ApiPoll poll) {
-        return (poll.getId() == null) ? newPoll(poll) : editPoll(poll);
+    public Mono<ApiPoll> saveWithCreatedBy(ApiPoll poll ,String createdBy) {
+        return  newPoll(poll,createdBy);
+    }
+    public Mono<ApiPoll> edit(ApiPoll poll) {
+        return  editPoll(poll);
     }
 
     public Mono<Boolean> answerPoll(String id, Integer answerNumber) {
@@ -42,10 +45,11 @@ public class PollService {
 
     }
 
-    private Mono<ApiPoll> newPoll(ApiPoll poll) {
+    private Mono<ApiPoll> newPoll(ApiPoll poll ,String createdBy) {
         String id = UUID.randomUUID().toString();
         poll.setCreatedAt(Instant.now().toEpochMilli());
         poll.setId(id);
+        poll.setCreatedBy(createdBy);
         return editPoll(poll);
     }
 

@@ -29,7 +29,7 @@ public class ApiPoll {
     private Long activeFrom;
     @NotNull
     private Long activeTill;
-    @NotNull
+
     private  String createdBy;
 
 
@@ -44,12 +44,13 @@ public class ApiPoll {
         List<OptionToAnswer> optionToAnswers = IntStream.rangeClosed(0, poll.getOptions().size()-1).boxed()
                 .map(x -> new OptionToAnswer(poll.getOptions().get(x), answers.get(x)))
                 .toList();
+        System.out.println("jjjjjjjjjjjjjjjjjj"+poll.getCreatedBy());
         return new ApiPoll(poll.getId(), poll.getQuestion(),optionToAnswers, poll.getCreatedAt(), poll.getActiveFrom(), poll.getActiveTill(), poll.getCreatedBy());
     }
 
     public RedisPoll toRedisPoll() {
         List<String> options = this.getAnswers().stream().map(OptionToAnswer::getAnswer).toList();
-        return new RedisPoll(this.getId(), this.getQuestion(), options, this.getCreatedAt(), this.getActiveFrom(), this.getActiveTill() ,createdBy);
+        return new RedisPoll(this.getId(), this.getQuestion(), options, this.getCreatedAt(), this.getActiveFrom(), this.getActiveTill() ,this.getCreatedBy());
     }
 
     public boolean checkIfStarted() {

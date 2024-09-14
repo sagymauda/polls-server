@@ -1,5 +1,7 @@
 package com.pollServer.security;
 
+import com.pollServer.repository.PollRepo;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.Ordered;
@@ -11,7 +13,7 @@ import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.web.server.SecurityWebFilterChain;
 import org.springframework.security.web.server.util.matcher.PathPatternParserServerWebExchangeMatcher;
-
+import reactor.core.publisher.Mono;
 import static org.springframework.http.HttpMethod.POST;
 import static org.springframework.security.config.Customizer.withDefaults;
 
@@ -19,6 +21,8 @@ import static org.springframework.security.config.Customizer.withDefaults;
 @EnableWebFluxSecurity
 public class SecurityConfig {
 
+    @Autowired
+    private PollRepo pollRepo;
 
         @Bean
         public MapReactiveUserDetailsService userDetailsService() {
@@ -27,6 +31,7 @@ public class SecurityConfig {
                     .password("user")
                     .roles("USER")
                     .build();
+            Mono<com.pollServer.model.User> user1 = pollRepo.getUser(user.getUsername());
             return new MapReactiveUserDetailsService(user);
         }
     @Order(Ordered.HIGHEST_PRECEDENCE)

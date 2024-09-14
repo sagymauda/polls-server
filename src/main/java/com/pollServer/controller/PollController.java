@@ -9,6 +9,7 @@ import org.hibernate.validator.constraints.UUID;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.connection.ReactiveRedisConnectionFactory;
 import org.springframework.http.CacheControl;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.validation.annotation.Validated;
@@ -17,6 +18,7 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.security.Principal;
+import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 
 @RestController
@@ -47,8 +49,13 @@ public class PollController {
     @PostMapping
     public Mono<ResponseEntity<ApiPoll>> save(@RequestBody @Validated ApiPoll poll , Principal principal) {
         String name = principal.getName();
-        return pollService.save(poll,name)
-                .map(ResponseEntity::ok);
+        if(!Objects.equals(poll.getCreatedBy(), name)){
+            System.out.println("not good");
+            return Mono.empty();
+        }else{
+            return pollService.save(poll)
+                    .map(ResponseEntity::ok);
+        }
     }
 
     @GetMapping("/{id}")

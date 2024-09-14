@@ -26,8 +26,8 @@ public class PollService {
                 .filter(ApiPoll::checkIfStarted);
     }
 
-    public Mono<ApiPoll> save(ApiPoll poll,String userName) {
-        return (poll.getId() == null) ? newPoll(poll,userName) : editPoll(poll,userName);
+    public Mono<ApiPoll> save(ApiPoll poll) {
+        return (poll.getId() == null) ? newPoll(poll) : editPoll(poll);
     }
 
     public Mono<Boolean> answerPoll(String id, Integer answerNumber) {
@@ -42,15 +42,15 @@ public class PollService {
 
     }
 
-    private Mono<ApiPoll> newPoll(ApiPoll poll,String userName) {
+    private Mono<ApiPoll> newPoll(ApiPoll poll) {
         String id = UUID.randomUUID().toString();
         poll.setCreatedAt(Instant.now().toEpochMilli());
         poll.setId(id);
-        return editPoll(poll,userName);
+        return editPoll(poll);
     }
 
-    private Mono<ApiPoll> editPoll(ApiPoll poll,String userName) {
-        RedisPoll redisPoll = poll.toRedisPoll(userName);
+    private Mono<ApiPoll> editPoll(ApiPoll poll) {
+        RedisPoll redisPoll = poll.toRedisPoll();
         return pollRepo.save(poll.getId(), redisPoll).map(p -> poll);
     }
 }

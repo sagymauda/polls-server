@@ -51,10 +51,10 @@ public class PollsCache implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        pollRepo.saverUser("sagi@gmail.com",new User("sagi", "1234",true, List.of("ADMIN","USER"),true)).subscribe();
-        pollRepo.saverUser("shahaf@gmail.com",new User("shahaf", "1234",true, List.of("ADMIN"),true)).subscribe();
+        pollRepo.saverUser("sagi@gmail.com",new User("sagi@gmail.com", "1234",true, List.of("ADMIN","USER"),true)).subscribe();
+        pollRepo.saverUser("shahaf@gmail.com",new User("shahaf@gmail.com", "1234",true, List.of("ADMIN"),true)).subscribe();
         Mono<User> user = pollRepo.getUser("sagi@gmail.com");
-        System.out.println(user.block().getPassword());
+       System.out.println(user.subscribe(System.out::println));
         cachePolls();
     }
 }

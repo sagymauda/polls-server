@@ -1,11 +1,9 @@
 package com.pollServer.repository;
 
 import com.pollServer.model.ApiPoll;
-import com.pollServer.model.CustomeUserDetails;
 import com.pollServer.model.User;
-import lombok.Data;
+import com.pollServer.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.InjectionMetadata;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 import reactor.core.publisher.Flux;
@@ -15,6 +13,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import static com.pollServer.model.Role.ADMIN;
+import static com.pollServer.model.Role.USER;
+
 @Component
 
 public class PollsCache implements CommandLineRunner {
@@ -22,6 +23,8 @@ public class PollsCache implements CommandLineRunner {
     @Autowired
     private PollRepo pollRepo;
 
+    @Autowired
+    private UserService userService;
     private  HashMap<String, ApiPoll> polls = new HashMap<>();
 
     public Mono<String> clear(){
@@ -52,8 +55,8 @@ public class PollsCache implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        pollRepo.saverUser("sagi@gmail.com",new User("sagi@gmail.com", "1234", List.of("USER"))).subscribe();
-        pollRepo.saverUser("shahaf@gmail.com",new User("shahaf@gmail.com", "1234", List.of("ADMIN","USER"))).subscribe();
+        userService.save(new User("sagi@gmail.com", "1234", List.of(ADMIN,USER))).subscribe();
+        userService.save(new User("shahaf@gmail.com", "1234", List.of(ADMIN))).subscribe();
         Mono<User> user = pollRepo.getUser("sagi@gmail.com");
        System.out.println(user.subscribe(System.out::println));
         cachePolls();

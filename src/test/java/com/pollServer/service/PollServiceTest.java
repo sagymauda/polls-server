@@ -49,7 +49,7 @@ class PollServiceTest {
     @Test
     void getAll() {
         Mockito.when(pollsCache.getAll()).thenReturn(Flux.fromIterable(apiPolls));
-        Flux<ApiPoll> polls = pollService.getAll();
+        Flux<ApiPoll> polls = pollService.getAll("user");
         StepVerifier.create(polls)
                 .expectNext(apiPolls.get(0))
                 .expectNext(apiPolls.get(1))

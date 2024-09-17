@@ -1,8 +1,7 @@
 package com.pollServer.controller;
 
-import com.pollServer.model.ApiPoll;
 import com.pollServer.model.User;
-import com.pollServer.repository.PollRepo;
+import com.pollServer.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
@@ -17,13 +16,12 @@ import reactor.core.publisher.Mono;
 public class UserController {
 
     @Autowired
-    private PollRepo pollRepo;
+    private UserService userService;
 
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
     public Mono<User> save(@RequestBody @Validated User user) {
-        return pollRepo.saverUser(user.getUsername(),user)
-                .filter(aBoolean -> aBoolean.equals(true))
-                .map(i-> user);
+
+        return userService.save(user);
     }
 }

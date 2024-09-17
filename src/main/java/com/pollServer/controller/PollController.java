@@ -1,7 +1,6 @@
 package com.pollServer.controller;
 
 import com.pollServer.model.ApiPoll;
-import com.pollServer.model.User;
 import com.pollServer.repository.PollsCache;
 import com.pollServer.service.PollService;
 import jakarta.validation.constraints.Min;
@@ -9,16 +8,12 @@ import org.hibernate.validator.constraints.UUID;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.connection.ReactiveRedisConnectionFactory;
 import org.springframework.http.CacheControl;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
-
 import java.security.Principal;
-import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 
 @RestController
@@ -31,7 +26,6 @@ public class PollController {
     @Autowired
     private PollsCache pollsCache;
 
-
     @Autowired
     private ReactiveRedisConnectionFactory factory;
 
@@ -42,25 +36,23 @@ public class PollController {
     }
 
     @GetMapping
-    public ResponseEntity<Flux<ApiPoll>> all() {
-        return ResponseEntity.ok(pollService.getAll());
+    public ResponseEntity<Flux<ApiPoll>> all(Principal principal) {
+        String userName = principal.getName();
+        return ResponseEntity.ok(pollService.getAll(userName));
     }
 
     @PostMapping
     public Mono<ResponseEntity<ApiPoll>> save(@RequestBody @Validated ApiPoll poll , Principal principal) {
-        String name = principal.getName();
+        String userName = principal.getName();
         if(poll.getId()==null){
-            return pollService.saveWithCreatedBy(poll,name)
+            return pollService.saveWithCreatedBy(poll,userName)
                     .map(ResponseEntity::ok);
         }else{
             return pollService.getPollById(poll.getId())
-                    .filter(p->p.getCreatedBy().equals(name))
+                    .filter(p->p.getCreatedBy().equals(userName))
                     .flatMap(i->pollService.edit(poll))
                     .map(ResponseEntity::ok)
                     .defaultIfEmpty(ResponseEntity.notFound().build());
-
-
-
         }
     }
 

@@ -44,7 +44,6 @@ public class ApiPoll {
         List<OptionToAnswer> optionToAnswers = IntStream.rangeClosed(0, poll.getOptions().size()-1).boxed()
                 .map(x -> new OptionToAnswer(poll.getOptions().get(x), answers.get(x)))
                 .toList();
-        System.out.println("jjjjjjjjjjjjjjjjjj"+poll.getCreatedBy());
         return new ApiPoll(poll.getId(), poll.getQuestion(),optionToAnswers, poll.getCreatedAt(), poll.getActiveFrom(), poll.getActiveTill(), poll.getCreatedBy());
     }
 

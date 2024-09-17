@@ -21,9 +21,14 @@ public class PollService {
     @Autowired
     private PollRepo pollRepo;
 
-    public Flux<ApiPoll> getAll() {
+    public Flux<ApiPoll> getAll(String name) {
         return pollsCache.getAll()
-                .filter(ApiPoll::checkIfStarted);
+                .filter(ApiPoll::checkIfStarted)
+                .filter(p->p.getCreatedBy().equals(name));
+    }
+
+    public Flux<ApiPoll> getAllForAdmin() {
+        return pollsCache.getAll();
     }
 
     public Mono<ApiPoll> saveWithCreatedBy(ApiPoll poll ,String createdBy) {

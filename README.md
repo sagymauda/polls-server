@@ -53,21 +53,14 @@ Docker desktop
    git clone https://github.com/sagymauda/poll.git
    ```
 2. open cmd and navigate to the project locatin
-3. create an image in docker
+3. to create the image using spring boot with maven run the following command 
    ```sh
-   docker build .
+   mvn spring-boot:build-image -DskipTests
+
    ```
-4. build the docker container
+4. start the docker container 
    ```sh
    docker compose build
-   ```
-5. start the docker container 
-   ```sh
-   docker compose build
-   ```
-6. in case you want to create the docker container only with redis use 
-   ```sh
-   docker compose up redis
    ```
  <p align="right">(<a href="#readme-top">back to top</a>)</p>
 

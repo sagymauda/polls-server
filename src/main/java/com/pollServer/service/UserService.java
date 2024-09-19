@@ -1,7 +1,7 @@
 package com.pollServer.service;
 
 import com.pollServer.model.User;
-import com.pollServer.repository.PollRepo;
+import com.pollServer.repository.UserRepo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -13,7 +13,7 @@ import static com.pollServer.model.Role.USER;
 public class UserService {
 
     @Autowired
-    private PollRepo pollRepo;
+    private UserRepo userRepo;
 
     @Autowired
     private PasswordEncoder encoder;
@@ -21,7 +21,7 @@ public class UserService {
     public Mono<User> save( User user){
         user.setRoles(List.of(USER));
         user.setPassword(encoder.encode(user.getPassword()));
-        return pollRepo.saverUser(user.getUsername(),user)
+        return userRepo.saverUser(user.getUsername(),user)
                 .filter(aBoolean -> aBoolean.equals(true))
                 .map(i-> user);
     }

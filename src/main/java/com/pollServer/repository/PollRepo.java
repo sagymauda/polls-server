@@ -26,24 +26,12 @@ public class PollRepo {
     @Autowired
     private ReactiveRedisOperations<String, Integer> pollAnswerOps;
 
-    @Qualifier("reactiveRedisTemplateUser")
-    @Autowired
-    private ReactiveRedisOperations<String, User> userOps;
 
     public static final String POLL_PREFIX = "poll";
     public static final String IDS_PREFIX = "ids";
     public static final String POLL_ANSWER_PREFIX = "poll-answer";
     public static final String SEPARATOR_PREFIX = ":";
 
-
-    public Mono<Boolean> saverUser(String id , User user){
-        return userOps.opsForValue().set(id, user);
-
-    }
-
-    public Mono<User> getUser(String id) {
-        return userOps.opsForValue().get(id);
-    }
 
     public Mono<RedisPoll> save(String id, RedisPoll redisPoll) {
         return pollsOps.opsForValue().set(POLL_PREFIX + SEPARATOR_PREFIX + id, redisPoll)

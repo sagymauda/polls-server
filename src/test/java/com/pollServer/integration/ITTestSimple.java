@@ -14,6 +14,8 @@ import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.security.test.context.support.WithUserDetails;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -24,6 +26,7 @@ import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
 @Tag("integration-test")
+@WithUserDetails("sagi@gmail.com")
 public class ITTestSimple {
 
     private static final TestRestTemplate restTemplate = new TestRestTemplate();
@@ -38,6 +41,7 @@ public class ITTestSimple {
 
     @Test
     @SneakyThrows
+    @WithMockUser(username = "sagi@gmail.com", roles = {"USER"})
     public void getAll() {
 
         List<ApiPoll> apiPolls = ApiPollTestUtils.buildPolls();

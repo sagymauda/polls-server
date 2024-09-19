@@ -1,7 +1,7 @@
 package com.pollServer.service;
 
 import com.pollServer.model.CustomeUserDetails;
-import com.pollServer.repository.PollRepo;
+import com.pollServer.repository.UserRepo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.ReactiveUserDetailsService;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -12,9 +12,9 @@ import reactor.core.publisher.Mono;
 public class UserDetailsService implements ReactiveUserDetailsService {
 
     @Autowired
-    private PollRepo  pollRepo;
+    private UserRepo userRepo;
     @Override
     public Mono<UserDetails> findByUsername(String username) {
-        return pollRepo.getUser(username).map(CustomeUserDetails::new);
+        return userRepo.getUser(username).map(CustomeUserDetails::new);
     }
 }

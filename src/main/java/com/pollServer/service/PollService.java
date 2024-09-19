@@ -53,6 +53,7 @@ public class PollService {
     private Mono<ApiPoll> newPoll(ApiPoll poll ,String createdBy) {
         String id = UUID.randomUUID().toString();
         poll.setCreatedAt(Instant.now().toEpochMilli());
+        poll.setActiveFrom(Instant.now().toEpochMilli());
         poll.setId(id);
         poll.setCreatedBy(createdBy);
         return editPoll(poll);

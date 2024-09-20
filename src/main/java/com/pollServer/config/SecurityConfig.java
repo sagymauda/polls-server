@@ -59,7 +59,7 @@ public class SecurityConfig {
         http
                 .securityMatcher(new PathPatternParserServerWebExchangeMatcher("/user",POST))
                 .authorizeExchange((exchanges) -> exchanges
-                        .anyExchange().authenticated()).httpBasic(withDefaults())
+                        .anyExchange().hasAuthority("ROLE_ADMIN")).httpBasic(withDefaults())
                 .csrf(ServerHttpSecurity.CsrfSpec::disable);
         return http.build();
     }
@@ -69,7 +69,7 @@ public class SecurityConfig {
         http
                 .securityMatcher(new PathPatternParserServerWebExchangeMatcher("/admin",GET))
                 .authorizeExchange((exchanges) -> exchanges
-                        .anyExchange().authenticated()).httpBasic(withDefaults())
+                        .anyExchange().hasAuthority("ROLE_ADMIN")).httpBasic(withDefaults())
                 .csrf(ServerHttpSecurity.CsrfSpec::disable);
         return http.build();
     }

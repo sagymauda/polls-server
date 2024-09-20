@@ -1,13 +1,17 @@
 package com.pollServer.integration;
 
 import com.pollServer.ApiUserTestUtils;
+import com.pollServer.model.ApiPoll;
 import com.pollServer.model.User;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.test.context.support.WithMockUser;
+
 import java.util.List;
 import java.util.Objects;
 
@@ -23,22 +27,21 @@ public class ITTUserControllerTest {
 
     @Test
     @SneakyThrows
-    @WithMockUser(username = "shahaf@gmail.com", roles = {"ADMIN"})
     public void save() {
-
-        ResponseEntity<User> userResponseEntity = restTemplate.postForEntity(URL, users.getFirst(), User.class);
-        assertThat(userResponseEntity.getStatusCode().is2xxSuccessful()).isTrue();
-        assertThat(Objects.requireNonNull(userResponseEntity.getBody()).getRoles()).isEqualTo("USER");
+        assertThat(Objects.requireNonNull(makeRestCallSaveUser(users.getFirst())).getRoles().getFirst()).isEqualTo("ROLE_USER");
 
     }
 
     @Test
     @SneakyThrows
-    @WithMockUser(username = "shahaf@gmail.com", roles = {"ADMIN"})
     public void saveUserWithAdminRollReturnUserRoll() {
+        assertThat(Objects.requireNonNull(makeRestCallSaveUser(users.getLast())).getRoles().getFirst()).isEqualTo("ROLE_USER");
+    }
 
-        ResponseEntity<User> userResponseEntity = restTemplate.postForEntity(URL, users.getLast(), User.class);
-        assertThat(userResponseEntity.getStatusCode().is2xxSuccessful()).isTrue();
-        assertThat(Objects.requireNonNull(userResponseEntity.getBody()).getRoles()).isEqualTo("USER");
+    private static User makeRestCallSaveUser(User user) {
+        HttpHeaders headers = new HttpHeaders();
+        headers.setBasicAuth("sagi@gmail.com", "1234");
+        HttpEntity<User> request = new HttpEntity<>(user, headers);
+        return restTemplate.postForObject(URL, request, User.class);
     }
 }

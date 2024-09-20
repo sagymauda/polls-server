@@ -2,7 +2,7 @@ package com.pollServer.model;
 
 public class Role {
 
-    public static String  USER = "USER";
-    public static String  ADMIN = "ADMIN";
+    public static String  USER = "ROLE_USER";
+    public static String  ADMIN = "ROLE_ADMIN";
 
 }

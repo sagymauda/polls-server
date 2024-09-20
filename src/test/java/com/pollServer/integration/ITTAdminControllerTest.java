@@ -6,10 +6,15 @@ import lombok.SneakyThrows;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.web.client.TestRestTemplate;
-import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.ResponseEntity;
+
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -17,30 +22,40 @@ import static org.assertj.core.api.Assertions.assertThat;
 public class ITTAdminControllerTest {
 
     private static final TestRestTemplate restTemplate = new TestRestTemplate();
-    private static final String URLAdmin = "http://localhost:8080/admin";
-    private static final String URLPoll = "http://localhost:8080/poll";
+    private static final String URL_ADMIN = "http://localhost:8080/admin";
+    private static final String URL_POLL = "http://localhost:8080/poll";
 
     @Test
     @SneakyThrows
-    @WithMockUser(username = "shahaf@gmail.com", roles = {"ADMIN"})
     public void getAll() {
-
         List<ApiPoll> apiPolls = ApiPollTestUtils.buildPolls();
 
-        ApiPoll goodPoll1 = makeRestCallSavePoll(apiPolls.get(0));
-        ApiPoll goodPoll2 = makeRestCallSavePoll(apiPolls.get(1));
-        ApiPoll notActive = makeRestCallSavePoll(apiPolls.getLast());
+        ApiPoll goodPoll1 = SavePoll(apiPolls.get(0));
+        ApiPoll goodPoll2 = SavePoll(apiPolls.get(1));
+        ApiPoll notActive = SavePoll(apiPolls.getLast());
 
-        ApiPoll[] lisOfApiPolls = restTemplate.getForObject(URLAdmin, ApiPoll[].class);
 
-        List<ApiPoll> pollsList = Arrays.stream(lisOfApiPolls).toList();
+        List<ApiPoll> pollsList = GetPolls();
         assertThat(pollsList).contains(goodPoll1);
         assertThat(pollsList).contains(goodPoll2);
         assertThat(pollsList).contains(notActive);
     }
 
-    private static ApiPoll makeRestCallSavePoll(ApiPoll apiPoll) {
-        return restTemplate.postForObject(URLPoll, apiPoll, ApiPoll.class);
+    private static List<ApiPoll>GetPolls() {
+        HttpEntity<Void> requestEntity = new HttpEntity<>(setHeaders());
+        ResponseEntity<ApiPoll[]> response = restTemplate.exchange(URL_ADMIN, HttpMethod.GET, requestEntity, ApiPoll[].class);
+        return Arrays.stream(response.getBody()).toList();
+    }
 
+    private static ApiPoll SavePoll(ApiPoll apiPoll) {
+        HttpEntity<ApiPoll> request = new HttpEntity<>(apiPoll, setHeaders());
+        return restTemplate.postForObject(URL_POLL, request, ApiPoll.class);
+
+    }
+
+    private static HttpHeaders setHeaders() {
+        HttpHeaders headers = new HttpHeaders();
+        headers.setBasicAuth("sagi@gmail.com", "1234");
+        return headers;
     }
 }

@@ -35,10 +35,10 @@ public class UserRepoTest {
     @Test
     void saveUser(){
         Mockito.when(userOps.opsForValue()).thenReturn(valueOperations);
-        Mockito.when(valueOperations.set(eq(user.getPassword()), eq(user)))
+        Mockito.when(valueOperations.set(eq(user.getUsername()), eq(user)))
                 .thenReturn(Mono.just(true));
 
-        Mono<Boolean> saveUser  = userRepo.saverUser(user.getPassword(),user);
+        Mono<Boolean> saveUser  = userRepo.saveUser(user);
         StepVerifier.create(saveUser)
                 .expectNext(Boolean.TRUE)
                 .verifyComplete();
@@ -48,10 +48,10 @@ public class UserRepoTest {
     @Test
     void getUser(){
         Mockito.when(userOps.opsForValue()).thenReturn(valueOperations);
-        Mockito.when(valueOperations.get(eq(user.getPassword())))
+        Mockito.when(valueOperations.get(eq(user.getUsername())))
                 .thenReturn(Mono.just(user));
 
-        Mono<User> saveUser  = userRepo.getUser(user.getPassword());
+        Mono<User> saveUser  = userRepo.getUser(user.getUsername());
         StepVerifier.create(saveUser)
                 .expectNext(user)
                 .verifyComplete();

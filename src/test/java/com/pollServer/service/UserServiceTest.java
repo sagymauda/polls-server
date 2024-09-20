@@ -17,10 +17,13 @@ import reactor.test.StepVerifier;
 import java.util.List;
 import java.util.function.BiPredicate;
 import java.util.function.Predicate;
+import static com.pollServer.model.Role.ADMIN;
+import static com.pollServer.model.Role.USER;
+import static org.assertj.core.api.Assertions.assertThat;
 
 @ExtendWith(SpringExtension.class)
 @ContextConfiguration(classes = UserService.class)
-public class UserServiceTest {
+class UserServiceTest {
 
     private final List<User> users = ApiUserTestUtils.buildUsers();
 
@@ -36,19 +39,19 @@ public class UserServiceTest {
     void save() {
 
         var user = users.getLast();
-        final ArgumentCaptor<String> idCapture =  ArgumentCaptor.forClass(String.class);
         final ArgumentCaptor<User> userCapture = ArgumentCaptor.forClass(User.class);
 
-        Mockito.when(userRepo.saverUser(idCapture.capture(),userCapture.capture()).thenReturn(Mono.just(Boolean.TRUE)));
+        Mockito.when(userRepo.saveUser(userCapture.capture())).thenReturn(Mono.just(Boolean.TRUE));
 
-        Predicate<String> testId = p -> p.equals(userCapture.capture().getUsername());
-        Predicate<List<String>> testRoles = p -> p.equals(userCapture.getValue().getRoles());
-        BiPredicate<String,List<String>> testIdAndRoles = (id, roles) ->
-                testId.test(id) && testRoles.test(roles);
+        Predicate<String> testUserName = p -> p.equals(userCapture.getValue().getUsername());
+        Predicate<List<String>> testRole = p -> p.contains(USER);
+        BiPredicate<String,List<String>> testUsernameAndRole = (username, roles) ->
+                testUserName.test(username) && testRole.test(roles);
+        assertThat(user.getRoles()).contains(ADMIN);
 
         Mono<User> savedUser = userService.save(user);
         StepVerifier.create(savedUser)
-                .expectNextMatches(i->testIdAndRoles.test(i.getUsername(),i.getRoles()))
+                .expectNextMatches(i->testUsernameAndRole.test(i.getUsername(), i.getRoles()))
                 .verifyComplete();
 
     }

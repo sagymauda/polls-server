@@ -28,6 +28,7 @@ public class PollsCache implements CommandLineRunner {
 
     @Autowired
     private UserService userService;
+
     private  HashMap<String, ApiPoll> polls = new HashMap<>();
 
     public Mono<String> clear(){
@@ -58,8 +59,8 @@ public class PollsCache implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        userService.save(new User("sagi@gmail.com", "1234", List.of(ADMIN,USER))).subscribe();
-        userService.save(new User("shahaf@gmail.com", "1234", List.of(ADMIN))).subscribe();
+    //userService.save(new User("sagi@gmail.com", "1234", List.of(ADMIN,USER))).subscribe();
+   // userService.save(new User("shahaf@gmail.com", "1234", List.of(ADMIN,USER))).subscribe();
         Mono<User> user = userRepo.getUser("sagi@gmail.com");
        System.out.println(user.subscribe(System.out::println));
         cachePolls();

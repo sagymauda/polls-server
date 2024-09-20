@@ -21,8 +21,8 @@ public class UserService {
     public Mono<User> save( User user){
         user.setRoles(List.of(USER));
         user.setPassword(encoder.encode(user.getPassword()));
-        return userRepo.saverUser(user.getUsername(),user)
+        return userRepo.saveUser(user)
                 .filter(aBoolean -> aBoolean.equals(true))
-                .map(i-> user);
+                .map(__-> user);
     }
 }

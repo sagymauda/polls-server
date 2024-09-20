@@ -14,13 +14,11 @@ public class UserRepo {
     @Autowired
     private ReactiveRedisOperations<String, User> userOps;
 
-
-    public Mono<Boolean> saverUser(String id , User user){
-        return userOps.opsForValue().set(id, user);
-
+    public Mono<Boolean> saveUser(User user){
+        return userOps.opsForValue().set(user.getUsername(), user);
     }
 
-    public Mono<User> getUser(String id) {
-        return userOps.opsForValue().get(id);
+    public Mono<User> getUser(String username) {
+        return userOps.opsForValue().get(username);
     }
 }

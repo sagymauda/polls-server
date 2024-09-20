@@ -2,21 +2,14 @@ package com.pollServer.integration;
 
 import com.pollServer.ApiPollTestUtils;
 import com.pollServer.model.ApiPoll;
-
 import static org.assertj.core.api.Assertions.assertThat;
-
 import lombok.SneakyThrows;
 import org.awaitility.Awaitility;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.web.client.TestRestTemplate;
-import org.springframework.http.CacheControl;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.security.test.context.support.WithMockUser;
-import org.springframework.security.test.context.support.WithUserDetails;
-
+import org.springframework.http.*;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -26,13 +19,11 @@ import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
 @Tag("integration-test")
-@WithUserDetails("sagi@gmail.com")
 public class ITTestSimple {
 
     private static final TestRestTemplate restTemplate = new TestRestTemplate();
     private static final String URL = "http://localhost:8080/poll";
     private static final String URL2 = URL + "/";
-
 
     @BeforeEach
     public void flushAll() {
@@ -41,7 +32,6 @@ public class ITTestSimple {
 
     @Test
     @SneakyThrows
-    @WithMockUser(username = "sagi@gmail.com", roles = {"USER"})
     public void getAll() {
 
         List<ApiPoll> apiPolls = ApiPollTestUtils.buildPolls();
@@ -113,32 +103,44 @@ public class ITTestSimple {
 
     }
 
-    private static ApiPoll makeRestCallSavePoll(ApiPoll apiPoll) {
-        return restTemplate.postForObject(URL, apiPoll, ApiPoll.class);
-
-    }
 
     private static ApiPoll[] makeRestCallGetAllPolls() {
-        return restTemplate.getForObject(URL, ApiPoll[].class);
+        return restTemplate.exchange(URL, HttpMethod.GET, setHeaders(), ApiPoll[].class).getBody();
+
     }
 
     private static ApiPoll makeRestCallGetPoll(String id) {
-        return restTemplate.getForObject(URL2 +id, ApiPoll.class);
+        return restTemplate.exchange(URL2 +id, HttpMethod.GET, setHeaders(), ApiPoll.class).getBody();
 
     }
 
     private static ResponseEntity<ApiPoll> makeRestCallGetPollWithEntity(String id) {
-        return restTemplate.getForEntity(URL2+id, ApiPoll.class);
+        return restTemplate.exchange(URL2 +id, HttpMethod.GET, setHeaders(), ApiPoll.class);
+
     }
 
     private static Boolean makeRestCallAnswerPoll(String id, Integer answerNumber) {
         String answerNum = "?answerNumber=" + answerNumber.toString();
-        return restTemplate.postForObject(URL2 +id + answerNum, null, Boolean.class);
+        return restTemplate.postForObject(URL2 +id + answerNum, setHeaders(), Boolean.class);
     }
 
     private static ResponseEntity<String> makeRestCallAnswerPollWithEntity(String id, Integer answerNumber) {
         String answerNum = "?answerNumber=" + answerNumber.toString();
-        return restTemplate.postForEntity(URL2 +id + answerNum, null, String.class);
+        return restTemplate.postForEntity(URL2 +id + answerNum, setHeaders(), String.class);
+    }
+
+    private static ApiPoll makeRestCallSavePoll(ApiPoll apiPoll) {
+        HttpHeaders headers = new HttpHeaders();
+        headers.setBasicAuth("sagi@gmail.com", "1234");
+        HttpEntity<ApiPoll> request = new HttpEntity<>(apiPoll, headers);
+        return restTemplate.postForObject(URL, request, ApiPoll.class);
+
+    }
+    private static HttpEntity<Void> setHeaders() {
+        HttpHeaders headers = new HttpHeaders();
+        headers.setBasicAuth("sagi@gmail.com", "1234");
+       return  new HttpEntity<>(headers);
+
     }
 
 }

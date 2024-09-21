@@ -4,6 +4,7 @@ import com.pollServer.ApiPollTestUtils;
 import com.pollServer.config.TestConfig;
 import com.pollServer.model.ApiPoll;
 import com.pollServer.model.RedisPoll;
+import com.pollServer.service.UserService;
 import org.awaitility.Awaitility;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,6 +35,12 @@ class PollsCacheTest {
 
     @Autowired
     private PollsCache pollsCache;
+
+    @MockBean
+    private UserRepo userRepo;
+
+    @MockBean
+    private UserService userService;
 
     private final List<RedisPoll> polls = ApiPollTestUtils.buildRedisPolls();
 

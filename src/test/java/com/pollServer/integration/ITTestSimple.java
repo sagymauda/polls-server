@@ -2,12 +2,19 @@ package com.pollServer.integration;
 
 import com.pollServer.ApiPollTestUtils;
 import com.pollServer.model.ApiPoll;
+
+import static com.pollServer.model.Role.ADMIN;
+import static com.pollServer.model.Role.USER;
 import static org.assertj.core.api.Assertions.assertThat;
+
+import com.pollServer.model.User;
+import com.pollServer.service.UserService;
 import lombok.SneakyThrows;
 import org.awaitility.Awaitility;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.http.*;
 import java.time.Duration;
@@ -21,14 +28,16 @@ import java.util.concurrent.TimeUnit;
 @Tag("integration-test")
 public class ITTestSimple {
 
+
     private static final TestRestTemplate restTemplate = new TestRestTemplate();
     private static final String URL = "http://localhost:8080/poll";
     private static final String URL2 = URL + "/";
-
-    @BeforeEach
-    public void flushAll() {
-        restTemplate.postForEntity(URL + "/flush", null, Void.class);
-    }
+//
+//    @BeforeEach
+//    public void flushAll() {
+//        restTemplate.postForEntity(URL + "/flush", null, Void.class);
+//
+//    }
 
     @Test
     @SneakyThrows

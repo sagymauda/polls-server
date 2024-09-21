@@ -30,24 +30,26 @@ public class ApiPoll {
     @NotNull
     private Long activeTill;
 
+    private  String createdBy;
+
 
     public static ApiPoll from(RedisPoll poll) {
         List<OptionToAnswer> optionToAnswers = poll.getOptions().stream()
                 .map(answer -> new OptionToAnswer(answer, 0))
                 .collect(toList());
-        return new ApiPoll(poll.getId(), poll.getQuestion(),optionToAnswers, poll.getCreatedAt(), poll.getActiveFrom(), poll.getActiveTill());
+        return new ApiPoll(poll.getId(), poll.getQuestion(),optionToAnswers, poll.getCreatedAt(), poll.getActiveFrom(), poll.getActiveTill(), poll.getCreatedBy());
     }
 
     public static ApiPoll from(RedisPoll poll, List<Integer> answers) {
         List<OptionToAnswer> optionToAnswers = IntStream.rangeClosed(0, poll.getOptions().size()-1).boxed()
                 .map(x -> new OptionToAnswer(poll.getOptions().get(x), answers.get(x)))
                 .toList();
-        return new ApiPoll(poll.getId(), poll.getQuestion(),optionToAnswers, poll.getCreatedAt(), poll.getActiveFrom(), poll.getActiveTill());
+        return new ApiPoll(poll.getId(), poll.getQuestion(),optionToAnswers, poll.getCreatedAt(), poll.getActiveFrom(), poll.getActiveTill(), poll.getCreatedBy());
     }
 
     public RedisPoll toRedisPoll() {
         List<String> options = this.getAnswers().stream().map(OptionToAnswer::getAnswer).toList();
-        return new RedisPoll(this.getId(), this.getQuestion(), options, this.getCreatedAt(), this.getActiveFrom(), this.getActiveTill());
+        return new RedisPoll(this.getId(), this.getQuestion(), options, this.getCreatedAt(), this.getActiveFrom(), this.getActiveTill() ,this.getCreatedBy());
     }
 
     public boolean checkIfStarted() {

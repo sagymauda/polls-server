@@ -21,20 +21,23 @@ public class PollService {
     @Autowired
     private PollRepo pollRepo;
 
-    public Flux<ApiPoll> getAll() {
+    public Flux<ApiPoll> getAll(String name) {
         return pollsCache.getAll()
-                .filter(ApiPoll::checkIfStarted);
+                .filter(ApiPoll::checkIfStarted)
+                .filter(p->p.getCreatedBy().equals(name));
     }
 
-    public Mono<ApiPoll> save(ApiPoll poll) {
-        String id = UUID.randomUUID().toString();
-        poll.setCreatedAt(Instant.now().toEpochMilli());
-        poll.setId(id);
-        RedisPoll redisPoll = poll.toRedisPoll();
-        return pollRepo.save(id, redisPoll).map(p -> poll);
+    public Flux<ApiPoll> getAllForAdmin() {
+        return pollsCache.getAll();
     }
 
-    //NEED TO CHECK IF IT WORKS
+    public Mono<ApiPoll> saveWithCreatedBy(ApiPoll poll ,String createdBy) {
+        return  newPoll(poll,createdBy);
+    }
+    public Mono<ApiPoll> edit(ApiPoll poll) {
+        return  editPoll(poll);
+    }
+
     public Mono<Boolean> answerPoll(String id, Integer answerNumber) {
         return pollsCache.get(id).filter(poll -> poll.getAnswers().size() > answerNumber)
                 .filter(ApiPoll::isActivePoll)
@@ -42,11 +45,22 @@ public class PollService {
 
     }
 
-
-    //NEED TO CHECK IF IT WORKS
     public Mono<ApiPoll> getPollById(String id) {
         return pollsCache.get(id);
 
     }
 
+    private Mono<ApiPoll> newPoll(ApiPoll poll ,String createdBy) {
+        String id = UUID.randomUUID().toString();
+        poll.setCreatedAt(Instant.now().toEpochMilli());
+        poll.setActiveFrom(Instant.now().toEpochMilli());
+        poll.setId(id);
+        poll.setCreatedBy(createdBy);
+        return editPoll(poll);
+    }
+
+    private Mono<ApiPoll> editPoll(ApiPoll poll) {
+        RedisPoll redisPoll = poll.toRedisPoll();
+        return pollRepo.save(poll.getId(), redisPoll).map(p -> poll);
+    }
 }

@@ -7,11 +7,14 @@ import jakarta.validation.constraints.Min;
 import org.hibernate.validator.constraints.UUID;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.connection.ReactiveRedisConnectionFactory;
+import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
+import java.security.Principal;
+import java.util.concurrent.TimeUnit;
 
 @RestController
 @RequestMapping("/poll")
@@ -21,29 +24,48 @@ public class PollController {
     private PollService pollService;
 
     @Autowired
+    private PollsCache pollsCache;
+
+    @Autowired
     private ReactiveRedisConnectionFactory factory;
 
     @PostMapping("/flush")
-    public void flushAll() {
-        factory.getReactiveConnection().serverCommands().flushAll()
-                .subscribe(i -> PollsCache.polls.clear());
+    public Mono<String> flushAll() {
+       return factory.getReactiveConnection().serverCommands().flushAll()
+                .map(i-> pollsCache.clear()).then(Mono.just("ok"));
     }
 
     @GetMapping
-    public ResponseEntity<Flux<ApiPoll>> all() {
-        return ResponseEntity.ok(pollService.getAll());
+    public ResponseEntity<Flux<ApiPoll>> all(Principal principal) {
+        String userName = principal.getName();
+        return ResponseEntity.ok(pollService.getAll(userName));
     }
 
     @PostMapping
-    public Mono<ResponseEntity<ApiPoll>> save(@RequestBody @Validated ApiPoll poll) {
-        return pollService.save(poll)
-                .map(ResponseEntity::ok);
+    public Mono<ResponseEntity<ApiPoll>> save(@RequestBody @Validated ApiPoll poll , Principal principal) {
+        String userName = principal.getName();
+        if(poll.getId()==null){
+            return pollService.saveWithCreatedBy(poll,userName)
+                    .map(ResponseEntity::ok);
+        }else{
+            return pollService.getPollById(poll.getId())
+                    .filter(p->p.getCreatedBy().equals(userName))
+                    .flatMap(i->pollService.edit(poll))
+                    .map(ResponseEntity::ok)
+                    .defaultIfEmpty(ResponseEntity.notFound().build());
+        }
     }
 
     @GetMapping("/{id}")
     public Mono<ResponseEntity<ApiPoll>> getPollById(@PathVariable @UUID String id) {
         return pollService.getPollById(id)
-                .map(ResponseEntity::ok)
+                .flatMap(p->{
+                    if(p.isActivePoll()){
+                        return Mono.just(ResponseEntity.ok().cacheControl(CacheControl.noCache()).body(p));
+                    }else{
+                        return Mono.just(ResponseEntity.ok().cacheControl(CacheControl.maxAge( 31536000, TimeUnit.SECONDS)).body(p));
+                    }
+                })
                 .defaultIfEmpty(ResponseEntity.notFound().build())
                 .onErrorReturn(ResponseEntity.badRequest().build());
 
@@ -55,9 +77,7 @@ public class PollController {
         return pollService.answerPoll(id, answerNumber)
                 .map(ResponseEntity::ok);
 
-
     }
-
 
 }
 

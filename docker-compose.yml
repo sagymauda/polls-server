@@ -5,7 +5,7 @@ services:
     ports:
       - '6379:6379'
 
-  polls-survey:
+  polls:
     build:
       context: .
     environment:
@@ -14,4 +14,3 @@ services:
       - "8080:8080"
     depends_on:
       - redis
-

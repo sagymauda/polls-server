@@ -3,6 +3,7 @@ package com.pollServer.integration;
 import com.pollServer.ApiPollTestUtils;
 import com.pollServer.model.ApiPoll;
 import lombok.SneakyThrows;
+import org.awaitility.Awaitility;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.web.client.TestRestTemplate;
@@ -12,6 +13,8 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
 
 
+import java.time.Duration;
+import java.time.temporal.ChronoUnit;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
@@ -35,16 +38,20 @@ public class ITTAdminControllerTest {
         ApiPoll notActive = SavePoll(apiPolls.getLast());
 
 
-        List<ApiPoll> pollsList = GetPolls();
+        ResponseEntity<ApiPoll[]> answer = GetPolls();
+        List<ApiPoll> pollsList = Arrays.stream(Objects.requireNonNull(answer.getBody())).toList();
+
+        Awaitility.await().atMost(Duration.of(5, ChronoUnit.SECONDS))
+                .until(() -> GetPolls().getStatusCode().is2xxSuccessful());
         assertThat(pollsList).contains(goodPoll1);
         assertThat(pollsList).contains(goodPoll2);
         assertThat(pollsList).contains(notActive);
     }
 
-    private static List<ApiPoll>GetPolls() {
+    private static  ResponseEntity<ApiPoll[]>GetPolls() {
         HttpEntity<Void> requestEntity = new HttpEntity<>(setHeaders());
         ResponseEntity<ApiPoll[]> response = restTemplate.exchange(URL_ADMIN, HttpMethod.GET, requestEntity, ApiPoll[].class);
-        return Arrays.stream(response.getBody()).toList();
+        return response;
     }
 
     private static ApiPoll SavePoll(ApiPoll apiPoll) {

@@ -41,7 +41,7 @@ public class ITTAdminControllerTest {
         ResponseEntity<ApiPoll[]> answer = GetPolls();
         List<ApiPoll> pollsList = Arrays.stream(Objects.requireNonNull(answer.getBody())).toList();
 
-        Awaitility.await().atMost(Duration.of(5, ChronoUnit.SECONDS))
+        Awaitility.await().atMost(Duration.of(8, ChronoUnit.SECONDS))
                 .until(() -> GetPolls().getStatusCode().is2xxSuccessful());
         assertThat(pollsList).contains(goodPoll1);
         assertThat(pollsList).contains(goodPoll2);

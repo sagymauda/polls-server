@@ -1,12 +1,10 @@
 package com.pollServer.controller;
 
 import com.pollServer.model.ApiPoll;
-import com.pollServer.repository.PollsCache;
 import com.pollServer.service.PollService;
 import jakarta.validation.constraints.Min;
 import org.hibernate.validator.constraints.UUID;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.redis.connection.ReactiveRedisConnectionFactory;
 import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
@@ -22,18 +20,6 @@ public class PollController {
 
     @Autowired
     private PollService pollService;
-
-    @Autowired
-    private PollsCache pollsCache;
-
-    @Autowired
-    private ReactiveRedisConnectionFactory factory;
-
-    @PostMapping("/flush")
-    public Mono<String> flushAll() {
-       return factory.getReactiveConnection().serverCommands().flushAll()
-                .map(i-> pollsCache.clear()).then(Mono.just("ok"));
-    }
 
     @GetMapping
     public ResponseEntity<Flux<ApiPoll>> all(Principal principal) {

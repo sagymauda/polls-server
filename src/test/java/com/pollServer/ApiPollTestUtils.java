@@ -65,9 +65,9 @@ public final class ApiPollTestUtils {
                         List.of(new OptionToAnswer("yes", 0),
                                 new OptionToAnswer("no", 0),
                                 new OptionToAnswer("maybe", 0)),
-                        Instant.now().minus(1, ChronoUnit.HOURS).toEpochMilli(),
-                        Instant.now().plus(10, ChronoUnit.HOURS).toEpochMilli(),
-                        Instant.now().plus(1, ChronoUnit.HOURS).toEpochMilli(),"sagi@gmail.com")
+                        Instant.now().toEpochMilli(),
+                        Instant.now().toEpochMilli(),
+                        Instant.now().minus(1, ChronoUnit.HOURS).toEpochMilli(),"sagi@gmail.com")
         );
     }
 }

@@ -9,6 +9,7 @@ class ApiPollTest {
 
     private final List<ApiPoll> apiPolls = ApiPollTestUtils.buildPolls();
     private final ApiPoll startedPoll = apiPolls.get(1);
+    private final ApiPoll notActivePoll = apiPolls.getLast();
 
     private final RedisPoll redisPollToApiPoll = ApiPollTestUtils.buildRedisPolls().get(0);
 
@@ -23,6 +24,13 @@ class ApiPollTest {
     void isActivePoll() {
         var isActive1 = startedPoll.isActivePoll();
         assertThat(isActive1).isTrue();
+
+    }
+
+    @Test
+    void isNotActivePoll() {
+        var isActive1 = notActivePoll.isActivePoll();
+        assertThat(isActive1).isFalse();
 
     }
 

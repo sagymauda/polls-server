@@ -20,9 +20,10 @@ import java.util.List;
 import java.util.Objects;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.not;
 
 @Tag("integration-test")
-public class ITTAdminControllerTest {
+public class ITTAdminController {
 
     private static final TestRestTemplate restTemplate = new TestRestTemplate();
     private static final String URL_ADMIN = "http://localhost:8080/admin";
@@ -36,7 +37,7 @@ public class ITTAdminControllerTest {
         ApiPoll goodPoll1 = SavePoll(apiPolls.get(0));
         ApiPoll goodPoll2 = SavePoll(apiPolls.get(1));
         ApiPoll notActive = SavePoll(apiPolls.getLast());
-
+        boolean activePoll = notActive.isActivePoll();
 
         ResponseEntity<ApiPoll[]> answer = GetPolls();
         List<ApiPoll> pollsList = Arrays.stream(Objects.requireNonNull(answer.getBody())).toList();

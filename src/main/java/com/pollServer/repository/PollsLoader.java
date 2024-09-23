@@ -13,7 +13,6 @@ import java.util.List;
 
 
 import static com.pollServer.model.Role.ADMIN;
-import static com.pollServer.model.Role.USER;
 
 @Component
 @Profile("integration-test")
@@ -30,7 +29,7 @@ public class PollsLoader implements CommandLineRunner {
     private PasswordEncoder encoder;
 
     public void createDataLoader(){
-        User user1 = new User("sagi@gmail.com", encoder.encode("1234"), List.of(USER));
+        User user1 = new User("sagi@gmail.com", encoder.encode("1234"), List.of(ADMIN));
         User user2 = new User("shahaf@gmail.com", encoder.encode("1234"), List.of(ADMIN));
 
         factory.getReactiveConnection().serverCommands().flushAll()

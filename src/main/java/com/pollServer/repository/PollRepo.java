@@ -1,7 +1,6 @@
 package com.pollServer.repository;
 
 import com.pollServer.model.RedisPoll;
-import com.pollServer.model.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.redis.core.ReactiveRedisOperations;

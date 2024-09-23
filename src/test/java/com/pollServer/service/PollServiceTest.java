@@ -50,6 +50,7 @@ class PollServiceTest {
         StepVerifier.create(polls)
                 .expectNext(apiPolls.get(0))
                 .expectNext(apiPolls.get(1))
+                .expectNext(apiPolls.get(3))
                 .verifyComplete();
     }
 

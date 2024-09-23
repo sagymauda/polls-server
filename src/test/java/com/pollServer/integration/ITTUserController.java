@@ -7,11 +7,10 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
-
 import java.util.List;
 import java.util.Objects;
 
+import static com.pollServer.integration.ITTestSimple.setPassword;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @Tag("integration-test")
@@ -36,9 +35,8 @@ public class ITTUserController {
     }
 
     private static User makeRestCallSaveUser(User user) {
-        HttpHeaders headers = new HttpHeaders();
-        headers.setBasicAuth("sagi@gmail.com", "1234");
-        HttpEntity<User> request = new HttpEntity<>(user, headers);
+
+        HttpEntity<User> request = new HttpEntity<>(user, setPassword());
         return restTemplate.postForObject(URL, request, User.class);
     }
 }

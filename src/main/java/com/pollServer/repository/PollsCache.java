@@ -55,8 +55,6 @@ public class PollsCache implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-//         userRepo.saveUser(new User("sagi@gmail.com",  encoder.encode("1234"), List.of(ADMIN,USER))).subscribe();
-//        userRepo.saveUser(new User("shahaf@gmail.com", encoder.encode("1234"), List.of(ADMIN,USER))).subscribe();
         cachePolls();
     }
 }

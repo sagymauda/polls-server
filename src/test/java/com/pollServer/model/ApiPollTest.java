@@ -2,6 +2,8 @@ package com.pollServer.model;
 
 import com.pollServer.ApiPollTestUtils;
 import org.junit.jupiter.api.Test;
+
+import java.time.Instant;
 import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -33,6 +35,20 @@ class ApiPollTest {
         assertThat(isActive1).isFalse();
 
     }
+
+    @Test
+    void isActiveTillSuccess() {
+        boolean before = Instant.now().isBefore(Instant.ofEpochMilli(notActivePoll.getActiveTill()));
+        assertThat(before).isFalse();
+
+    }
+    @Test
+    void isActiveTillFails() {
+        boolean before = Instant.now().isAfter(Instant.ofEpochMilli(notActivePoll.getActiveTill()));
+        assertThat(before).isTrue();
+
+    }
+
 
     @Test
     void from() {

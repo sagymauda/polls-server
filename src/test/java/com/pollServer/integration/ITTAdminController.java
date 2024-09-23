@@ -19,6 +19,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 
+import static com.pollServer.integration.ITTestSimple.setPassword;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.not;
 
@@ -50,20 +51,15 @@ public class ITTAdminController {
     }
 
     private static  ResponseEntity<ApiPoll[]>GetPolls() {
-        HttpEntity<Void> requestEntity = new HttpEntity<>(setHeaders());
+        HttpEntity<Void> requestEntity = new HttpEntity<>(setPassword());
         ResponseEntity<ApiPoll[]> response = restTemplate.exchange(URL_ADMIN, HttpMethod.GET, requestEntity, ApiPoll[].class);
         return response;
     }
 
     private static ApiPoll SavePoll(ApiPoll apiPoll) {
-        HttpEntity<ApiPoll> request = new HttpEntity<>(apiPoll, setHeaders());
+        HttpEntity<ApiPoll> request = new HttpEntity<>(apiPoll, setPassword());
         return restTemplate.postForObject(URL_POLL, request, ApiPoll.class);
 
     }
 
-    private static HttpHeaders setHeaders() {
-        HttpHeaders headers = new HttpHeaders();
-        headers.setBasicAuth("sagi@gmail.com", "1234");
-        return headers;
-    }
 }

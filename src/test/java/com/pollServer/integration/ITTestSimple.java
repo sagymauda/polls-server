@@ -144,7 +144,7 @@ public class ITTestSimple {
 
     }
 
-    private static HttpHeaders setPassword(){
+    static HttpHeaders setPassword(){
         HttpHeaders headers = new HttpHeaders();
         headers.setBasicAuth("sagi@gmail.com", "1234");
       return headers;

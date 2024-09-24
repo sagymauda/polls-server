@@ -20,11 +20,14 @@ public class RedisPoll {
 
     private Long activeTill;
 
-    public RedisPoll(String question, List<String> options, Long createdAt, Long activeFrom, Long activeTill) {
+    private  String createdBy;
+
+    public RedisPoll(String question, List<String> options, Long createdAt, Long activeFrom, Long activeTill,String createdBy) {
         this.question = question;
         this.options = options;
         this.createdAt = createdAt;
         this.activeFrom = activeFrom;
         this.activeTill = activeTill;
+        this.createdBy = createdBy;
     }
 }

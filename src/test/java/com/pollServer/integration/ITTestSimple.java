@@ -11,10 +11,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.web.client.TestRestTemplate;
-import org.springframework.http.CacheControl;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-
+import org.springframework.http.*;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -31,29 +28,25 @@ public class ITTestSimple {
     private static final String URL2 = URL + "/";
 
 
-    @BeforeEach
-    public void flushAll() {
-        restTemplate.postForEntity(URL + "/flush", null, Void.class);
-    }
-
     @Test
     @SneakyThrows
     public void getAll() {
 
         List<ApiPoll> apiPolls = ApiPollTestUtils.buildPolls();
 
-        ApiPoll goodPoll1 = makeRestCallSavePoll(apiPolls.get(0));
-        ApiPoll goodPoll2 = makeRestCallSavePoll(apiPolls.get(1));
-        ApiPoll notActive = makeRestCallSavePoll(apiPolls.getLast());
 
-        Awaitility.await().atMost(Duration.of(5, ChronoUnit.SECONDS))
-                .until(() -> makeRestCallGetPollWithEntity( goodPoll2.getId()).getStatusCode().is2xxSuccessful());
+        ApiPoll goodPoll1 = savePollEntity(apiPolls.get(0)).getBody();
+        ApiPoll goodPoll2 = savePollEntity(apiPolls.get(1)).getBody();
+        ApiPoll notActive = savePollEntity(apiPolls.getLast()).getBody();
 
-        ApiPoll getgoodPoll1 = makeRestCallGetPoll( goodPoll1.getId());
-        ApiPoll getgoodPoll2 = makeRestCallGetPoll( goodPoll2.getId());
+        Awaitility.await().atMost(Duration.of(10, ChronoUnit.SECONDS))
+                .until(() -> getPollWithEntity( goodPoll2.getId()).getStatusCode().is2xxSuccessful());
 
-        ResponseEntity<ApiPoll> apiPollResponseEntity = makeRestCallGetPollWithEntity(notActive.getId());
-        ResponseEntity<ApiPoll> apiPollGoodResponseEntity = makeRestCallGetPollWithEntity( goodPoll1.getId());
+        ApiPoll getgoodPoll1 = getPoll( goodPoll1.getId());
+        ApiPoll getgoodPoll2 = getPoll( goodPoll2.getId());
+
+        ResponseEntity<ApiPoll> apiPollResponseEntity = getPollWithEntity(notActive.getId());
+        ResponseEntity<ApiPoll> apiPollGoodResponseEntity = getPollWithEntity( goodPoll1.getId());
 
         assertThat(apiPollResponseEntity.getHeaders().getCacheControl()).isEqualTo(CacheControl.maxAge(31536000, TimeUnit.SECONDS).getHeaderValue());
         assertThat(apiPollGoodResponseEntity.getHeaders().getCacheControl()).isEqualTo(CacheControl.noCache().getHeaderValue());
@@ -70,38 +63,38 @@ public class ITTestSimple {
         goodPoll2.setActiveTill(Instant.now().plus(5L, ChronoUnit.HOURS).toEpochMilli());
 
 
-        ApiPoll editedPoll = makeRestCallSavePoll(goodPoll2);
+        ApiPoll editedPoll = savePoll(goodPoll2);
 
         assertThat(editedPoll.getQuestion()).isEqualTo(goodPoll2.getQuestion());
         assertThat(editedPoll.getAnswers().getFirst().getAnswer()).isEqualTo(goodPoll2.getAnswers().getFirst().getAnswer());
         assertThat(editedPoll.getActiveTill()).isEqualTo(goodPoll2.getActiveTill());
 
 
-        assertThat(makeRestCallGetPollWithEntity( "blablaid").getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
-        assertThat(makeRestCallGetPollWithEntity( UUID.randomUUID().toString()).getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+        assertThat(getPollWithEntity( "blablaid").getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(getPollWithEntity( UUID.randomUUID().toString()).getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
 
         ApiPoll[] lisOfApiPolls = makeRestCallGetAllPolls();
         List<ApiPoll> pollsList = Arrays.stream(lisOfApiPolls).toList();
         assertThat(pollsList).contains(goodPoll1);
 
-        assertThat(makeRestCallAnswerPollWithEntity( goodPoll1.getId(), -5)
+        assertThat(answerPollWithEntity( goodPoll1.getId(), -5)
                 .getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
 
-        Boolean answer = makeRestCallAnswerPoll( goodPoll1.getId(), 0);
+        Boolean answer = answerPoll( goodPoll1.getId(), 0);
         assertThat(answer).isTrue();
 
         Awaitility.await().atMost(Duration.of(3, ChronoUnit.SECONDS))
-                .until(() -> makeRestCallGetPoll( goodPoll1.getId()).getAnswers().getFirst().getCounter() == 1);
-        ApiPoll pollAfterAnswer = makeRestCallGetPoll(goodPoll1.getId());
+                .until(() -> getPoll( goodPoll1.getId()).getAnswers().getFirst().getCounter() == 1);
+        ApiPoll pollAfterAnswer = getPoll(goodPoll1.getId());
 
         assertThat(pollAfterAnswer.getAnswers().get(1).getCounter()).isEqualTo(0);
         assertThat(pollAfterAnswer.getAnswers().get(2).getCounter()).isEqualTo(0);
         assertThat(pollAfterAnswer.getAnswers().get(0).getCounter()).isEqualTo(1);
 
-        Boolean falseAnswer = makeRestCallAnswerPoll( goodPoll2.getId(), 15);
+        Boolean falseAnswer = answerPoll( goodPoll2.getId(), 15);
         assertThat(falseAnswer).isFalse();
 
-        ApiPoll poll2AfterAnswer = makeRestCallGetPoll( goodPoll2.getId());
+        ApiPoll poll2AfterAnswer = getPoll( goodPoll2.getId());
 
         for (int i = 0; i < poll2AfterAnswer.getAnswers().size(); i++) {
             assertThat(poll2AfterAnswer.getAnswers().get(i).getCounter()).isEqualTo(0);
@@ -109,32 +102,52 @@ public class ITTestSimple {
 
     }
 
-    private static ApiPoll makeRestCallSavePoll(ApiPoll apiPoll) {
-        return restTemplate.postForObject(URL, apiPoll, ApiPoll.class);
-
-    }
 
     private static ApiPoll[] makeRestCallGetAllPolls() {
-        return restTemplate.getForObject(URL, ApiPoll[].class);
-    }
-
-    private static ApiPoll makeRestCallGetPoll(String id) {
-        return restTemplate.getForObject(URL2 +id, ApiPoll.class);
+        return restTemplate.exchange(URL, HttpMethod.GET, setHeaders(), ApiPoll[].class).getBody();
 
     }
 
-    private static ResponseEntity<ApiPoll> makeRestCallGetPollWithEntity(String id) {
-        return restTemplate.getForEntity(URL2+id, ApiPoll.class);
+    private static ApiPoll getPoll(String id) {
+        return restTemplate.exchange(URL2 +id, HttpMethod.GET, setHeaders(), ApiPoll.class).getBody();
+
     }
 
-    private static Boolean makeRestCallAnswerPoll(String id, Integer answerNumber) {
+    private static ResponseEntity<ApiPoll> getPollWithEntity(String id) {
+        return restTemplate.exchange(URL2 +id, HttpMethod.GET, setHeaders(), ApiPoll.class);
+
+    }
+
+    private static Boolean answerPoll(String id, Integer answerNumber) {
         String answerNum = "?answerNumber=" + answerNumber.toString();
-        return restTemplate.postForObject(URL2 +id + answerNum, null, Boolean.class);
+        return restTemplate.postForObject(URL2 +id + answerNum, setHeaders(), Boolean.class);
     }
 
-    private static ResponseEntity<String> makeRestCallAnswerPollWithEntity(String id, Integer answerNumber) {
+    private static ResponseEntity<String> answerPollWithEntity(String id, Integer answerNumber) {
         String answerNum = "?answerNumber=" + answerNumber.toString();
-        return restTemplate.postForEntity(URL2 +id + answerNum, null, String.class);
+        return restTemplate.postForEntity(URL2 +id + answerNum, setHeaders(), String.class);
+    }
+
+    private static ApiPoll savePoll(ApiPoll apiPoll) {
+        HttpEntity<ApiPoll> request = new HttpEntity<>(apiPoll, setPassword());
+        return restTemplate.postForObject(URL, request, ApiPoll.class);
+
+    }
+    private static ResponseEntity<ApiPoll> savePollEntity(ApiPoll apiPoll) {
+
+        HttpEntity<ApiPoll> request = new HttpEntity<>(apiPoll, setPassword());
+        return restTemplate.postForEntity(URL, request, ApiPoll.class);
+
+    }
+    private static HttpEntity<Void> setHeaders() {
+       return  new HttpEntity<>(setPassword());
+
+    }
+
+    static HttpHeaders setPassword(){
+        HttpHeaders headers = new HttpHeaders();
+        headers.setBasicAuth("sagi@gmail.com", "1234");
+      return headers;
     }
 
 }

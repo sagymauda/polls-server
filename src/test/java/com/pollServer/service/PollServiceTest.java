@@ -16,7 +16,6 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.test.StepVerifier;
-
 import java.util.List;
 import java.util.UUID;
 import java.util.function.BiPredicate;
@@ -47,10 +46,11 @@ class PollServiceTest {
     @Test
     void getAll() {
         Mockito.when(pollsCache.getAll()).thenReturn(Flux.fromIterable(apiPolls));
-        Flux<ApiPoll> polls = pollService.getAll();
+        Flux<ApiPoll> polls = pollService.getAll("sagi@gmail.com");
         StepVerifier.create(polls)
                 .expectNext(apiPolls.get(0))
                 .expectNext(apiPolls.get(1))
+                .expectNext(apiPolls.get(3))
                 .verifyComplete();
     }
 
@@ -69,7 +69,7 @@ class PollServiceTest {
                 testId.test(id) && testCreatedAt.test(createdAt);
 
         assertThat(firstPoll.getId()).isNull();
-        Mono<ApiPoll> savedPoll = pollService.save(firstPoll);
+        Mono<ApiPoll> savedPoll = pollService.saveWithCreatedBy(firstPoll,"sagi@gmail.com");
         StepVerifier.create(savedPoll)
                 .expectNextMatches(i -> testIdAndCreatedAt.test(i.getId(), i.getCreatedAt()))
                 .verifyComplete();
@@ -83,8 +83,8 @@ class PollServiceTest {
 
         Mockito.when(pollRepo.save(eq(id),eq(firstPoll.toRedisPoll()))).thenReturn(Mono.just(firstPoll.toRedisPoll()));
 
-        Mono<ApiPoll> savedPoll = pollService.save(firstPoll);
-        StepVerifier.create(savedPoll)
+        Mono<ApiPoll> editedPoll = pollService.edit(firstPoll);
+        StepVerifier.create(editedPoll)
                 .expectNext(firstPoll)
                 .verifyComplete();
     }

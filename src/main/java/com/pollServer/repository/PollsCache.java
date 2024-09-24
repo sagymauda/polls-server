@@ -1,16 +1,21 @@
 package com.pollServer.repository;
 
 import com.pollServer.model.ApiPoll;
-import lombok.Data;
+import com.pollServer.model.User;
+import com.pollServer.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.InjectionMetadata;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import java.time.Duration;
 import java.util.HashMap;
+import java.util.List;
 import java.util.stream.Collectors;
+
+import static com.pollServer.model.Role.ADMIN;
+import static com.pollServer.model.Role.USER;
 
 @Component
 
@@ -19,12 +24,13 @@ public class PollsCache implements CommandLineRunner {
     @Autowired
     private PollRepo pollRepo;
 
-    private  HashMap<String, ApiPoll> polls = new HashMap<>();
+    @Autowired
+    private UserRepo userRepo;
 
-    public Mono<String> clear(){
-         polls.clear();
-         return Mono.empty();
-    }
+    @Autowired
+    private UserService userService;
+
+    private  HashMap<String, ApiPoll> polls = new HashMap<>();
 
     public Flux<ApiPoll> getAll() {
         return Flux.fromIterable(polls.values());

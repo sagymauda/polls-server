@@ -24,6 +24,7 @@ public class PollService {
     public Flux<ApiPoll> getAll(String name) {
         return pollsCache.getAll()
                 .filter(ApiPoll::checkIfStarted)
+                .filter(p ->p.getCreatedBy()!= null)
                 .filter(p->p.getCreatedBy().equals(name));
     }
 

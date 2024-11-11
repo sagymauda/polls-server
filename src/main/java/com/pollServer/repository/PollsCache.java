@@ -53,8 +53,6 @@ public class PollsCache implements CommandLineRunner {
                                             .map(answers ->  ApiPoll.from(poll, answers.stream().toList())))
                             );
                 })
-                // shahaf if i filter the active only how will i get poll by id
-                //.filter(ApiPoll::isActivePoll)
                 .subscribe(p -> polls.put(p.getId(), p));
     }
 

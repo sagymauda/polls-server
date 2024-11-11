@@ -37,9 +37,11 @@ public class PollsCache implements CommandLineRunner {
     }
 
     public Mono<ApiPoll> get(String id) {
-        return polls.get(id) == null ? Mono.empty() : Mono.just(polls.get(id));
+        ApiPoll apiPoll = polls.get(id);
+        return apiPoll == null ? Mono.empty() : Mono.just(apiPoll);
     }
 
+    // shahaf if i filter the active only how will i get poll by id
     private void cachePolls() {
         Flux.interval(Duration.ofMillis(1000))
                 .flatMap(tick -> {
@@ -50,7 +52,10 @@ public class PollsCache implements CommandLineRunner {
                                             .collect(Collectors.toList())
                                             .map(answers ->  ApiPoll.from(poll, answers.stream().toList())))
                             );
-                }).subscribe(p -> polls.put(p.getId(), p));
+                })
+                // shahaf if i filter the active only how will i get poll by id
+                //.filter(ApiPoll::isActivePoll)
+                .subscribe(p -> polls.put(p.getId(), p));
     }
 
     @Override

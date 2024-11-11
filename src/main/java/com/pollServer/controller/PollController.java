@@ -45,6 +45,7 @@ public class PollController {
     @GetMapping("/{id}")
     public Mono<ResponseEntity<ApiPoll>> getPollById(@PathVariable @UUID String id) {
         return pollService.getPollById(id)
+                .log("thread in get poll by id")
                 .flatMap(p->{
                     if(p.isActivePoll()){
                         return Mono.just(ResponseEntity.ok().cacheControl(CacheControl.noCache()).body(p));

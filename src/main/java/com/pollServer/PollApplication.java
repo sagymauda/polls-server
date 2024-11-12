@@ -1,18 +1,17 @@
 package com.pollServer;
 
-
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import lombok.extern.java.Log;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import java.lang.management.ManagementFactory;
 
+@Log
 @SpringBootApplication
 public class PollApplication {
 
+
 	public static void main(String[] args) {
-		Logger logger = LogManager.getLogger(PollApplication.class);
-		logger.info("Available Processors : "+Runtime.getRuntime().availableProcessors() + " Number of threads " + ManagementFactory.getThreadMXBean().getThreadCount());
+		log.info("cpu = "+Runtime.getRuntime().availableProcessors() + " threads = " + ManagementFactory.getThreadMXBean().getThreadCount());
 		SpringApplication.run(PollApplication.class, args);
 	}
 

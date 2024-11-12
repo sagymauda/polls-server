@@ -41,7 +41,6 @@ public class PollService {
 
     public Mono<Boolean> answerPoll(String id, Integer answerNumber) {
         return pollsCache.get(id).filter(poll -> poll.getAnswers().size() > answerNumber)
-                .log("thread in answer poll is from " )
                 .filter(ApiPoll::isActivePoll)
                 .flatMap(p -> pollRepo.answerPoll(id, answerNumber)).defaultIfEmpty(false);
 

@@ -1,29 +1,17 @@
 package com.pollServer.repository;
 
 import com.pollServer.model.ApiPoll;
-import com.pollServer.model.User;
 import com.pollServer.service.UserService;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
-import reactor.core.scheduler.Scheduler;
-import reactor.core.scheduler.Schedulers;
-
 import java.time.Duration;
 import java.util.HashMap;
-import java.util.List;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.ScheduledExecutorService;
 import java.util.stream.Collectors;
-
-import static com.pollServer.model.Role.ADMIN;
-import static com.pollServer.model.Role.USER;
 
 @Component
 public class PollsCache implements CommandLineRunner {
@@ -49,8 +37,6 @@ public class PollsCache implements CommandLineRunner {
         return polls.get(id) == null ? Mono.empty() : Mono.just(polls.get(id));
     }
 
-    // some operations
-
     private void cachePolls() {
         Flux.interval(Duration.ofMillis(1000))
                 .flatMap(tick -> {
@@ -61,8 +47,7 @@ public class PollsCache implements CommandLineRunner {
                                             .collect(Collectors.toList())
                                             .map(answers ->  ApiPoll.from(poll, answers.stream().toList())))
                             );
-                })
-                .subscribe(p -> polls.put(p.getId(), p));
+                }).subscribe(p -> polls.put(p.getId(), p));
     }
 
     @Override

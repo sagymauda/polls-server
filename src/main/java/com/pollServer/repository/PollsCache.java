@@ -2,8 +2,6 @@ package com.pollServer.repository;
 
 import com.pollServer.model.ApiPoll;
 import com.pollServer.service.UserService;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
@@ -15,8 +13,6 @@ import java.util.stream.Collectors;
 
 @Component
 public class PollsCache implements CommandLineRunner {
-
-    Logger logger = LogManager.getLogger(PollsCache.class);
 
     @Autowired
     private PollRepo pollRepo;

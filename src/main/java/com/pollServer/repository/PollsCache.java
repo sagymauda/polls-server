@@ -37,8 +37,8 @@ public class PollsCache implements CommandLineRunner {
 
     private void cachePolls() {
         Flux.interval(Duration.ofMillis(1000))
+                .doOnNext(p->log.info("creating cache polls "))
                 .flatMap(tick -> {
-                    log.info("creating cache polls ");
                     return pollRepo.getIds()
                             .flatMap(id -> pollRepo.getPoll(id)
                                     .flatMapMany(poll -> Flux.range(0, poll.getOptions().size())

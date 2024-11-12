@@ -2,6 +2,7 @@ package com.pollServer.repository;
 
 import com.pollServer.model.ApiPoll;
 import com.pollServer.service.UserService;
+import lombok.extern.java.Log;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
@@ -12,6 +13,7 @@ import java.util.HashMap;
 import java.util.stream.Collectors;
 
 @Component
+@Log
 public class PollsCache implements CommandLineRunner {
 
     @Autowired
@@ -36,6 +38,7 @@ public class PollsCache implements CommandLineRunner {
     private void cachePolls() {
         Flux.interval(Duration.ofMillis(1000))
                 .flatMap(tick -> {
+                    log.info("creating cache polls ");
                     return pollRepo.getIds()
                             .flatMap(id -> pollRepo.getPoll(id)
                                     .flatMapMany(poll -> Flux.range(0, poll.getOptions().size())

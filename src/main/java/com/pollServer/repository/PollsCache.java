@@ -14,7 +14,6 @@ import java.util.stream.Collectors;
 
 @Component
 @Slf4j
-
 public class PollsCache implements CommandLineRunner {
 
     @Autowired

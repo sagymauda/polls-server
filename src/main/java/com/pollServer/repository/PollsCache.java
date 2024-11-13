@@ -2,7 +2,7 @@ package com.pollServer.repository;
 
 import com.pollServer.model.ApiPoll;
 import com.pollServer.service.UserService;
-import lombok.extern.java.Log;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
@@ -13,7 +13,8 @@ import java.util.HashMap;
 import java.util.stream.Collectors;
 
 @Component
-@Log
+@Slf4j
+
 public class PollsCache implements CommandLineRunner {
 
     @Autowired

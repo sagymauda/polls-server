@@ -1,11 +1,11 @@
 package com.pollServer;
 
-import lombok.extern.java.Log;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import java.lang.management.ManagementFactory;
 
-@Log
+@Slf4j
 @SpringBootApplication
 public class PollApplication {
 

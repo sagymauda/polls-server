@@ -45,7 +45,7 @@ public class PollController {
     }
 
     @GetMapping("/{id}")
-    public Mono<ResponseEntity<ApiPoll>> getPollById(@PathVariable @UUID String id) {
+    public Mono<ResponseEntity<ApiPoll>> getPollById(@PathVariable String id) {
         return pollService.getPollById(id)
                 .flatMap(p->{
                     if(p.isActivePoll()){
@@ -60,7 +60,7 @@ public class PollController {
     }
 
     @PostMapping("/{id}")
-    public Mono<ResponseEntity<Boolean>> answerPoll(@PathVariable @UUID String id,
+    public Mono<ResponseEntity<Boolean>> answerPoll(@PathVariable String id,
                                                     @RequestParam @Min(0) Integer answerNumber) {
         return Mono.just(true)
                 .doOnNext(__ -> pollService.answerPoll(id, answerNumber).subscribeOn(Schedulers.parallel()).subscribe())

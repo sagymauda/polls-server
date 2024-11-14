@@ -40,8 +40,7 @@ public class PollService {
     }
 
     public Mono<Boolean> answerPoll(String id, Integer answerNumber) {
-        return pollsCache.get(id).filter(poll -> poll.getAnswers().size() > answerNumber)
-                .filter(ApiPoll::isActivePoll)
+        return pollsCache.get(id).filter(poll -> poll.getAnswers().size() > answerNumber && poll.isActivePoll())
                 .flatMap(p -> pollRepo.answerPoll(id, answerNumber)).defaultIfEmpty(false);
 
     }

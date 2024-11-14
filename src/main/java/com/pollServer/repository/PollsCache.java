@@ -32,7 +32,8 @@ public class PollsCache implements CommandLineRunner {
     }
 
     public Mono<ApiPoll> get(String id) {
-        return polls.get(id) == null ? Mono.empty() : Mono.just(polls.get(id));
+        ApiPoll apiPoll = polls.get(id);
+        return apiPoll == null ? Mono.empty() : Mono.just(apiPoll);
     }
 
     private void cachePolls() {

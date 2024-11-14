@@ -11,6 +11,8 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
+import reactor.core.scheduler.Schedulers;
+
 import java.security.Principal;
 import java.util.concurrent.TimeUnit;
 
@@ -60,9 +62,9 @@ public class PollController {
     @PostMapping("/{id}")
     public Mono<ResponseEntity<Boolean>> answerPoll(@PathVariable String id,
                                                     @RequestParam @Min(0) Integer answerNumber) {
-        return pollService.answerPoll(id, answerNumber)
+        return Mono.just(true)
+                .doOnNext(__ -> pollService.answerPoll(id, answerNumber).subscribeOn(Schedulers.parallel()).subscribe())
                 .map(ResponseEntity::ok);
-
     }
 
 }

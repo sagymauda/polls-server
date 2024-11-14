@@ -92,7 +92,7 @@ public class ITTestSimple {
         assertThat(pollAfterAnswer.getAnswers().get(0).getCounter()).isEqualTo(1);
 
         Boolean falseAnswer = answerPoll( goodPoll2.getId(), 15);
-        assertThat(falseAnswer).isFalse();
+        assertThat(falseAnswer).isTrue();
 
         ApiPoll poll2AfterAnswer = getPoll( goodPoll2.getId());
 

@@ -1,24 +1,19 @@
 package com.pollServer.repository;
 
 import com.pollServer.model.ApiPoll;
-import com.pollServer.model.User;
 import com.pollServer.service.UserService;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import java.time.Duration;
 import java.util.HashMap;
-import java.util.List;
 import java.util.stream.Collectors;
 
-import static com.pollServer.model.Role.ADMIN;
-import static com.pollServer.model.Role.USER;
-
 @Component
-
+@Slf4j
 public class PollsCache implements CommandLineRunner {
 
     @Autowired
@@ -42,6 +37,7 @@ public class PollsCache implements CommandLineRunner {
 
     private void cachePolls() {
         Flux.interval(Duration.ofMillis(1000))
+                .doOnNext(__->log.info("creating cache polls "))
                 .flatMap(tick -> {
                     return pollRepo.getIds()
                             .flatMap(id -> pollRepo.getPoll(id)

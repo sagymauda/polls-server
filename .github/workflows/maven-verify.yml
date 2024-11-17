@@ -11,12 +11,12 @@ name: Maven Verify
 on:
   push:
     branches: [ "main" ]
-  pull_request:
-    branches: [ "main" ]
+#  pull_request:
+#    branches: [ "main" ]
 
 jobs:
   build-and-verify:
-    if: false
+#    if: false
 
     runs-on: ubuntu-latest
 

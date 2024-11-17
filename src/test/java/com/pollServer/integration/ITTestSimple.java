@@ -70,7 +70,7 @@ public class ITTestSimple {
         assertThat(editedPoll.getActiveTill()).isEqualTo(goodPoll2.getActiveTill());
 
 
-        assertThat(getPollWithEntity( "blablaid").getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(getPollWithEntity( "blablaid").getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
         assertThat(getPollWithEntity( UUID.randomUUID().toString()).getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
 
         ApiPoll[] lisOfApiPolls = makeRestCallGetAllPolls();

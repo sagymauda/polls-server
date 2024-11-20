@@ -8,7 +8,6 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
 
@@ -18,10 +17,10 @@ import java.time.temporal.ChronoUnit;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
-
-import static com.pollServer.integration.ITTestSimple.setPassword;
+import static com.pollServer.integration.IntegrationUtils.getPollWithEntity;
+import static com.pollServer.integration.IntegrationUtils.setPassword;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.not;
+
 
 @Tag("integration-test")
 public class ITTAdminController {
@@ -39,8 +38,12 @@ public class ITTAdminController {
         ApiPoll goodPoll2 = SavePoll(apiPolls.get(1));
         ApiPoll notActive = SavePoll(apiPolls.getLast());
 
-        Awaitility.await().atMost(Duration.of(10, ChronoUnit.SECONDS))
-                .until(() -> GetPolls().getBody().length==3);
+        Awaitility.await().atMost(Duration.of(6, ChronoUnit.SECONDS))
+                .until(() -> getPollWithEntity( goodPoll1.getId()).getStatusCode().is2xxSuccessful());
+        Awaitility.await().atMost(Duration.of(6, ChronoUnit.SECONDS))
+                .until(() -> getPollWithEntity( goodPoll2.getId()).getStatusCode().is2xxSuccessful());
+        Awaitility.await().atMost(Duration.of(6, ChronoUnit.SECONDS))
+                .until(() -> getPollWithEntity( notActive.getId()).getStatusCode().is2xxSuccessful());
 
         ResponseEntity<ApiPoll[]> answer = GetPolls();
         List<ApiPoll> pollsList = Arrays.stream(Objects.requireNonNull(answer.getBody())).toList();

@@ -10,7 +10,7 @@ import org.springframework.http.HttpEntity;
 import java.util.List;
 import java.util.Objects;
 
-import static com.pollServer.integration.ITTestSimple.setPassword;
+import static com.pollServer.integration.IntegrationUtils.setPassword;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @Tag("integration-test")

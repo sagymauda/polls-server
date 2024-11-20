@@ -2,6 +2,8 @@ package com.pollServer.integration;
 
 import com.pollServer.ApiPollTestUtils;
 import com.pollServer.model.ApiPoll;
+
+import static com.pollServer.integration.IntegrationUtils.*;
 import static org.assertj.core.api.Assertions.assertThat;
 import lombok.SneakyThrows;
 import org.awaitility.Awaitility;
@@ -39,9 +41,9 @@ public class ITTestSimple {
 
         Awaitility.await().atMost(Duration.of(6, ChronoUnit.SECONDS))
                 .until(() -> getPollWithEntity( goodPoll2.getId()).getStatusCode().is2xxSuccessful());
-         Awaitility.await().atMost(Duration.of(6, ChronoUnit.SECONDS))
+        Awaitility.await().atMost(Duration.of(6, ChronoUnit.SECONDS))
                 .until(() -> getPollWithEntity( goodPoll1.getId()).getStatusCode().is2xxSuccessful());
-         Awaitility.await().atMost(Duration.of(6, ChronoUnit.SECONDS))
+        Awaitility.await().atMost(Duration.of(6, ChronoUnit.SECONDS))
                 .until(() -> getPollWithEntity( notActive.getId()).getStatusCode().is2xxSuccessful());
 
         ApiPoll getgoodPoll1 = getPoll( goodPoll1.getId());
@@ -112,10 +114,6 @@ public class ITTestSimple {
 
     }
 
-    private static ResponseEntity<ApiPoll> getPollWithEntity(String id) {
-        return restTemplate.exchange(URL2 +id, HttpMethod.GET, setHeaders(), ApiPoll.class);
-
-    }
 
     private static Boolean answerPoll(String id, Integer answerNumber) {
         String answerNum = "?answerNumber=" + answerNumber.toString();
@@ -137,16 +135,6 @@ public class ITTestSimple {
         HttpEntity<ApiPoll> request = new HttpEntity<>(apiPoll, setPassword());
         return restTemplate.postForEntity(URL, request, ApiPoll.class);
 
-    }
-    private static HttpEntity<Void> setHeaders() {
-       return  new HttpEntity<>(setPassword());
-
-    }
-
-    static HttpHeaders setPassword(){
-        HttpHeaders headers = new HttpHeaders();
-        headers.setBasicAuth("sagi@gmail.com", "1234");
-      return headers;
     }
 
 }

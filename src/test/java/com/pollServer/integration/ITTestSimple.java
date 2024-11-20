@@ -2,12 +2,9 @@ package com.pollServer.integration;
 
 import com.pollServer.ApiPollTestUtils;
 import com.pollServer.model.ApiPoll;
-
 import static org.assertj.core.api.Assertions.assertThat;
-
 import lombok.SneakyThrows;
 import org.awaitility.Awaitility;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.web.client.TestRestTemplate;
@@ -39,8 +36,13 @@ public class ITTestSimple {
         ApiPoll goodPoll2 = savePollEntity(apiPolls.get(1)).getBody();
         ApiPoll notActive = savePollEntity(apiPolls.getLast()).getBody();
 
-        Awaitility.await().atMost(Duration.of(10, ChronoUnit.SECONDS))
+
+        Awaitility.await().atMost(Duration.of(6, ChronoUnit.SECONDS))
                 .until(() -> getPollWithEntity( goodPoll2.getId()).getStatusCode().is2xxSuccessful());
+         Awaitility.await().atMost(Duration.of(6, ChronoUnit.SECONDS))
+                .until(() -> getPollWithEntity( goodPoll1.getId()).getStatusCode().is2xxSuccessful());
+         Awaitility.await().atMost(Duration.of(6, ChronoUnit.SECONDS))
+                .until(() -> getPollWithEntity( notActive.getId()).getStatusCode().is2xxSuccessful());
 
         ApiPoll getgoodPoll1 = getPoll( goodPoll1.getId());
         ApiPoll getgoodPoll2 = getPoll( goodPoll2.getId());
@@ -55,20 +57,17 @@ public class ITTestSimple {
         assertThat(goodPoll2).isEqualTo(getgoodPoll2);
         assertThat(goodPoll1).isEqualTo(getgoodPoll1);
 
-
         //edit poll taking Existing one and edit it the name
         //edit the poll
         goodPoll2.setQuestion("im editing the pool to a new one");
         goodPoll2.getAnswers().getFirst().setAnswer("changedAnswer");
         goodPoll2.setActiveTill(Instant.now().plus(5L, ChronoUnit.HOURS).toEpochMilli());
 
-
         ApiPoll editedPoll = savePoll(goodPoll2);
 
         assertThat(editedPoll.getQuestion()).isEqualTo(goodPoll2.getQuestion());
         assertThat(editedPoll.getAnswers().getFirst().getAnswer()).isEqualTo(goodPoll2.getAnswers().getFirst().getAnswer());
         assertThat(editedPoll.getActiveTill()).isEqualTo(goodPoll2.getActiveTill());
-
 
         assertThat(getPollWithEntity( "blablaid").getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
         assertThat(getPollWithEntity( UUID.randomUUID().toString()).getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);

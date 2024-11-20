@@ -67,7 +67,7 @@ public final class ApiPollTestUtils {
                         new OptionToAnswer("no", 0),
                         new OptionToAnswer("maybe", 0)),
                 Instant.now().toEpochMilli(),
-                Instant.now().toEpochMilli(),
+                Instant.now().minus(2, ChronoUnit.HOURS).toEpochMilli(),
                 Instant.now().minus(1, ChronoUnit.HOURS).toEpochMilli(), "sagi@gmail.com");
 
         return List.of(apiPoll1, apiPoll2, apiPoll3, apiPoll4);

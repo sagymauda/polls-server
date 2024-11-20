@@ -38,13 +38,13 @@ public class ITTAdminController {
         ApiPoll goodPoll1 = SavePoll(apiPolls.get(0));
         ApiPoll goodPoll2 = SavePoll(apiPolls.get(1));
         ApiPoll notActive = SavePoll(apiPolls.getLast());
-        boolean activePoll = notActive.isActivePoll();
+
+        Awaitility.await().atMost(Duration.of(10, ChronoUnit.SECONDS))
+                .until(() -> GetPolls().getBody().length==3);
 
         ResponseEntity<ApiPoll[]> answer = GetPolls();
         List<ApiPoll> pollsList = Arrays.stream(Objects.requireNonNull(answer.getBody())).toList();
 
-        Awaitility.await().atMost(Duration.of(8, ChronoUnit.SECONDS))
-                .until(() -> GetPolls().getStatusCode().is2xxSuccessful());
         assertThat(pollsList).contains(goodPoll1);
         assertThat(pollsList).contains(goodPoll2);
         assertThat(pollsList).contains(notActive);

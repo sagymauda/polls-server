@@ -7,16 +7,16 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
 
-public  final class IntegrationUtils {
+public final  class IntegrationUtils {
 
-    public IntegrationUtils() {
+    private  IntegrationUtils() {
     }
 
     private static final TestRestTemplate restTemplate = new TestRestTemplate();
     private static final String URL = "http://localhost:8080/poll";
     private static final String URL2 = URL + "/";
 
-    public static HttpEntity<Void> setHeaders() {
+    public  static HttpEntity<Void> setHeaders() {
         return  new HttpEntity<>(setPassword());
 
     }

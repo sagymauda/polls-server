@@ -45,7 +45,7 @@ public class ITTAdminController {
         Awaitility.await().atMost(Duration.of(6, ChronoUnit.SECONDS))
                 .until(() -> getPollWithEntity( notActive.getId()).getStatusCode().is2xxSuccessful());
 
-        ResponseEntity<ApiPoll[]> answer = GetPolls();
+        ResponseEntity<ApiPoll[]> answer = getPolls();
         List<ApiPoll> pollsList = Arrays.stream(Objects.requireNonNull(answer.getBody())).toList();
 
         assertThat(pollsList).contains(goodPoll1);
@@ -53,7 +53,7 @@ public class ITTAdminController {
         assertThat(pollsList).contains(notActive);
     }
 
-    private static  ResponseEntity<ApiPoll[]>GetPolls() {
+    private static  ResponseEntity<ApiPoll[]>getPolls() {
         HttpEntity<Void> requestEntity = new HttpEntity<>(setPassword());
         ResponseEntity<ApiPoll[]> response = restTemplate.exchange(URL_ADMIN, HttpMethod.GET, requestEntity, ApiPoll[].class);
         return response;
